@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+"""
+ga — Google Analytics 4 CLI for zenaradesigns.com (read-only, and only Zenara's own property).
+
+Keyless auth chain (same as scripts/gsc/gsc — no files, nothing secret in this repo):
+  1. `gcloud auth print-access-token admin@zenaradesigns.com` — the human's gcloud login
+  2. IAM Credentials generateAccessToken -> 1-hour token for the zenara-gsc service account
+  3. GA4 Data API / Admin API with that token (analytics.readonly scope only)
+
+One-time setup: the service account must be a Viewer on the GA4 property
+(GA → Admin → Property access management), and the Analytics Data + Admin APIs must be
+enabled in GCP project composed-region-490022-b2.
+
+Exit codes: 0 ok · 1 usage/API error · 2 Google sign-in needed (run `ga login`)
+            3 setup problem (no property access, APIs disabled) · 4 network problem
+
+Run `scripts/ga/ga -h` or `scripts/ga/ga <command> -h` for usage.
+Docs: GOOGLE-INTEGRATIONS.md and .claude/skills/ga/SKILL.md
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+# ─── Fixed identity: this tool only ever touches Zenara's own property ────────
+ACCOUNT = os.environ.get("ZENARA_GCLOUD_ACCOUNT", "admin@zenaradesigns.com")
+SERVICE_ACCOUNT = "zenara-gsc@composed-region-490022-b2.iam.gserviceaccount.com"
+MEASUREMENT_ID = "G-XEHPLPLX0S"          # the tag in src/components/GoogleAnalytics.tsx
+PROPERTY = os.environ.get("ZENARA_GA_PROPERTY", "508168806")  # verified against MEASUREMENT_ID on each run
+
+SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
+DATA = "https://analyticsdata.googleapis.com/v1beta"
+ADMIN = "https://analyticsadmin.googleapis.com/v1beta"
+IAM = "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/"
+
+FILTER_OPS = {
+    "equals": ("EXACT", False), "notEquals": ("EXACT", True),
+    "contains": ("CONTAINS", False), "notContains": ("CONTAINS", True),
+    "beginsWith": ("BEGINS_WITH", False), "endsWith": ("ENDS_WITH", False),
+    "regex": ("FULL_REGEXP", False), "notRegex": ("FULL_REGEXP", True),
+}
+
+EXIT_OK, EXIT_ERR, EXIT_LOGIN, EXIT_SETUP, EXIT_NET = 0, 1, 2, 3, 4
+
+SETUP_HINT = ("Add %s as a Viewer on the GA4 property (analytics.google.com → Admin → Property access "
+              "management → + → Add users), then re-run `scripts/ga/ga status`." % SERVICE_ACCOUNT)
+
+
+class GaError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+# ─── Auth ─────────────────────────────────────────────────────────────────────
+
+_token = {}
+
+LOGIN_HINTS = re.compile(
+    r"reauth|re-auth|refresh|invalid_grant|login|log in|credentialed|not authenticated|"
+    r"no credential|expired|revoked|password", re.I)
+NET_HINTS = re.compile(r"unable to find the server|connection|network|resolve|timed out|proxy", re.I)
+
+
+def _gcloud():
+    path = shutil.which("gcloud")
+    if not path:
+        raise GaError(EXIT_SETUP, "gcloud CLI not found on PATH. Install it with "
+                                  "`brew install --cask google-cloud-sdk`, then run `scripts/ga/ga login`.")
+    return path
+
+
+def user_token():
+    env = dict(os.environ, CLOUDSDK_CORE_DISABLE_PROMPTS="1")
+    try:
+        p = subprocess.run([_gcloud(), "auth", "print-access-token", ACCOUNT, "--quiet"],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=45, env=env)
+    except subprocess.TimeoutExpired:
+        raise GaError(EXIT_NET, "gcloud timed out while refreshing the login (network?).")
+    if p.returncode != 0:
+        err = " ".join(p.stderr.split())[:300]
+        if NET_HINTS.search(err) and not LOGIN_HINTS.search(err):
+            raise GaError(EXIT_NET, "gcloud could not reach Google: " + err)
+        raise GaError(EXIT_LOGIN, "Google sign-in needed: the gcloud login for %s is missing or expired "
+                                  "(%s). Run `scripts/ga/ga login`." % (ACCOUNT, err or "no detail"))
+    tok = p.stdout.strip().splitlines()[-1].strip() if p.stdout.strip() else ""
+    if not tok:
+        raise GaError(EXIT_LOGIN, "gcloud returned no token for %s. Run `scripts/ga/ga login`." % ACCOUNT)
+    return tok
+
+
+def sa_token():
+    if "t" in _token:
+        return _token["t"]
+    status, data = http("POST", IAM + SERVICE_ACCOUNT + ":generateAccessToken", user_token(),
+                        {"scope": [SCOPE], "lifetime": "3600s"}, raise_on_error=False)
+    if status == 401:
+        raise GaError(EXIT_LOGIN, "Google rejected the gcloud login for %s. Run `scripts/ga/ga login`." % ACCOUNT)
+    if status == 403:
+        raise GaError(EXIT_SETUP, "%s is not allowed to impersonate %s (needs "
+                                  "roles/iam.serviceAccountTokenCreator on it). %s"
+                      % (ACCOUNT, SERVICE_ACCOUNT, _err_text(data)))
+    if status != 200 or "accessToken" not in data:
+        raise GaError(EXIT_SETUP, "Could not mint an Analytics token (HTTP %s). %s" % (status, _err_text(data)))
+    _token["t"] = data["accessToken"]
+    return _token["t"]
+
+
+# ─── HTTP ─────────────────────────────────────────────────────────────────────
+
+def _err_text(data):
+    if isinstance(data, dict):
+        e = data.get("error")
+        if isinstance(e, dict):
+            return e.get("message") or e.get("status") or ""
+        if isinstance(e, str):
+            return data.get("error_description") or e
+    return ""
+
+
+def http(method, url, token, body=None, raise_on_error=True):
+    payload = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=payload, method=method)
+    req.add_header("Authorization", "Bearer " + token)
+    if payload is not None:
+        req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw, status = r.read().decode() or "{}", r.status
+    except urllib.error.HTTPError as e:
+        raw, status = e.read().decode() or "{}", e.code
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise GaError(EXIT_NET, "Network error calling Google: %s" % getattr(e, "reason", e))
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        data = {"error": {"message": raw[:300]}}
+    if raise_on_error and not (200 <= status < 300):
+        msg = _err_text(data) or "no detail"
+        if status == 401:
+            raise GaError(EXIT_LOGIN, "Analytics rejected the token (401): %s" % msg)
+        if status == 403:
+            if "has not been used" in msg or "is disabled" in msg:
+                raise GaError(EXIT_SETUP, "An Analytics API is disabled in the GCP project: %s" % msg)
+            raise GaError(EXIT_SETUP, "Analytics said 403: %s. %s" % (msg, SETUP_HINT))
+        raise GaError(EXIT_ERR, "Analytics API error %s: %s" % (status, msg))
+    return status, data
+
+
+def get(url):
+    return http("GET", url, sa_token())[1]
+
+
+def post(url, body):
+    return http("POST", url, sa_token(), body)[1]
+
+
+# ─── Property discovery ───────────────────────────────────────────────────────
+
+def summaries():
+    out, token = [], ""
+    while True:
+        data = get(ADMIN + "/accountSummaries?pageSize=200" + ("&pageToken=" + token if token else ""))
+        out += data.get("accountSummaries", [])
+        token = data.get("nextPageToken")
+        if not token:
+            return out
+
+
+def find_property():
+    """Return (property_id, display_name). Only accepts the property that owns MEASUREMENT_ID."""
+    props = [(p["property"].split("/")[1], p.get("displayName", ""), a.get("displayName", ""))
+             for a in summaries() for p in a.get("propertySummaries", [])]
+    if not props:
+        raise GaError(EXIT_SETUP, "The service account can't see any GA4 property. " + SETUP_HINT)
+    for pid, name, _ in props:
+        if PROPERTY and pid != PROPERTY:
+            continue
+        streams = get(ADMIN + "/properties/%s/dataStreams?pageSize=50" % pid).get("dataStreams", [])
+        if any(s.get("webStreamData", {}).get("measurementId") == MEASUREMENT_ID for s in streams):
+            return pid, name
+    raise GaError(EXIT_SETUP, "None of the visible GA4 properties (%s) owns %s. %s"
+                  % (", ".join("%s %s" % (p, n) for p, n, _ in props), MEASUREMENT_ID, SETUP_HINT))
+
+
+_prop = {}
+
+
+def prop():
+    if "id" not in _prop:
+        _prop["id"], _prop["name"] = find_property()
+    return _prop["id"]
+
+
+# ─── Reports ──────────────────────────────────────────────────────────────────
+
+def parse_date(s):
+    if s in ("today", "yesterday") or re.fullmatch(r"\d+daysAgo", s):
+        return s
+    try:
+        dt.date.fromisoformat(s)
+        return s
+    except ValueError:
+        raise GaError(EXIT_ERR, "Bad date %r (use YYYY-MM-DD, today, yesterday or NdaysAgo)." % s)
+
+
+def date_range(args):
+    end = parse_date(args.end) if args.end else "today"
+    start = parse_date(args.start) if args.start else "%ddaysAgo" % (args.days - 1)
+    return {"startDate": start, "endDate": end}
+
+
+def parse_filter(s):
+    parts = s.split(":", 2)
+    if len(parts) != 3 or parts[1] not in FILTER_OPS:
+        raise GaError(EXIT_ERR, "Bad --filter %r: use DIM:OP:VALUE with OP in %s" % (s, ", ".join(FILTER_OPS)))
+    dim, op, val = parts
+    match, negate = FILTER_OPS[op]
+    expr = {"filter": {"fieldName": dim, "stringFilter": {"matchType": match, "value": val}}}
+    return {"notExpression": expr} if negate else expr
+
+
+def filters_expr(filters):
+    exprs = [parse_filter(f) for f in filters or []]
+    if not exprs:
+        return None
+    return exprs[0] if len(exprs) == 1 else {"andGroup": {"expressions": exprs}}
+
+
+def run_report(dims, metrics, drange, filters=None, limit=1000, order=None):
+    body = {"dateRanges": [drange], "dimensions": [{"name": d} for d in dims],
+            "metrics": [{"name": m} for m in metrics], "limit": limit,
+            "keepEmptyRows": False, "returnPropertyQuota": False}
+    f = filters_expr(filters)
+    if f:
+        body["dimensionFilter"] = f
+    if order:
+        desc = not order.startswith("+")
+        name = order.lstrip("+-")
+        key = "dimension" if name in dims else "metric"
+        body["orderBys"] = [{key: {("dimensionName" if key == "dimension" else "metricName"): name}, "desc": desc}]
+    data = post(DATA + "/properties/%s:runReport" % prop(), body)
+    rows = [[v.get("value", "") for v in r.get("dimensionValues", [])] +
+            [v.get("value", "") for v in r.get("metricValues", [])] for r in data.get("rows", [])]
+    meta = data.get("metadata", {})
+    return rows, data.get("rowCount", 0), meta
+
+
+def fmt(v, name):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return v
+    if name in ("engagementRate", "bounceRate"):
+        return "%.0f%%" % (x * 100)
+    if name in ("averageSessionDuration", "userEngagementDuration"):
+        return "%dm%02ds" % (x // 60, x % 60)
+    if name.endswith("PerSession") or name.endswith("PerUser"):
+        return "%.1f" % x
+    return "%g" % x if x != int(x) else str(int(x))
+
+
+def table(headers, rows):
+    if not rows:
+        print("(no rows)")
+        return
+    w = [len(h) for h in headers]
+    for r in rows:
+        for i, c in enumerate(r):
+            w[i] = min(max(w[i], len(str(c))), 70)
+    print("  ".join(h.ljust(w[i]) for i, h in enumerate(headers)).rstrip())
+    print("  ".join("-" * w[i] for i in range(len(headers))))
+    for r in rows:
+        print("  ".join(str(c)[:70].ljust(w[i]) for i, c in enumerate(r)).rstrip())
+
+
+def show(title, dims, metrics, rows, meta=None):
+    print("\n# " + title)
+    table(dims + metrics, [r[:len(dims)] + [fmt(v, m) for v, m in zip(r[len(dims):], metrics)] for r in rows])
+    if meta and (meta.get("dataLossFromOtherRow") or meta.get("subjectToThresholding")):
+        print("  note: GA withheld or grouped some rows (thresholding / '(other)').")
+
+
+def out_json(obj):
+    json.dump(obj, sys.stdout, indent=2, ensure_ascii=False)
+    print()
+
+
+# ─── Commands ─────────────────────────────────────────────────────────────────
+
+def cmd_status(args):
+    deadline = time.time() + max(0, args.wait)
+    while True:
+        try:
+            pid = prop()
+            break
+        except GaError as e:
+            _token.clear()
+            if e.code in (EXIT_LOGIN, EXIT_NET) and time.time() < deadline:
+                time.sleep(5)
+                continue
+            if args.json:
+                out_json({"ok": False, "code": e.code, "message": e.message})
+            else:
+                print("GA session: NOT READY — " + e.message)
+            return e.code
+    if args.json:
+        out_json({"ok": True, "property": pid, "name": _prop["name"], "measurementId": MEASUREMENT_ID})
+    elif args.quiet:
+        print("GA session: OK — property %s (%s, %s), read-only." % (pid, _prop["name"], MEASUREMENT_ID))
+    else:
+        print("GA session: OK")
+        print("  gcloud login     %s" % ACCOUNT)
+        print("  service account  %s" % SERVICE_ACCOUNT)
+        print("  property         %s — %s (%s)" % (pid, _prop["name"], MEASUREMENT_ID))
+        print("  access           read-only (analytics.readonly)")
+    return EXIT_OK
+
+
+def cmd_login(args):
+    print("Opening a Google sign-in page for %s in your browser..." % ACCOUNT, flush=True)
+    rc = subprocess.call([_gcloud(), "auth", "login", ACCOUNT, "--force"], stdin=subprocess.DEVNULL)
+    if rc != 0:
+        print("gcloud auth login exited with %d." % rc)
+        return EXIT_LOGIN
+    args.wait, args.quiet, args.json = 30, False, False
+    return cmd_status(args)
+
+
+def cmd_report(args):
+    dims = [d for d in args.dims.split(",") if d] if args.dims else []
+    metrics = [m for m in args.metrics.split(",") if m]
+    drange = date_range(args)
+    rows, count, meta = run_report(dims, metrics, drange, args.filter, args.limit, args.sort or "-" + metrics[0])
+    if args.json:
+        out_json({"property": prop(), "dateRange": drange, "dimensions": dims, "metrics": metrics,
+                  "rowCount": count, "rows": rows, "metadata": meta})
+        return
+    print("# GA4 property %s  %s → %s  rows=%d%s" % (prop(), drange["startDate"], drange["endDate"], count,
+                                                  "  filters=" + " & ".join(args.filter) if args.filter else ""))
+    show("report", dims, metrics, rows, meta)
+
+
+def cmd_audit(args):
+    """Read-only configuration check: property, stream, enhanced measurement, key events, links."""
+    pid = prop()
+    alpha = ADMIN.replace("v1beta", "v1alpha")
+
+    def safe(url):
+        try:
+            return get(url)
+        except GaError as e:
+            return {"_error": e.message}
+
+    p = safe(ADMIN + "/properties/" + pid)
+    streams = safe(ADMIN + "/properties/%s/dataStreams" % pid).get("dataStreams", [])
+    web = next((s for s in streams if s.get("webStreamData", {}).get("measurementId") == MEASUREMENT_ID), {})
+    sid = web.get("name", "").split("/")[-1]
+    report = {
+        "property": {k: p.get(k) for k in ("displayName", "timeZone", "currencyCode", "industryCategory", "createTime")},
+        "stream": {"id": sid, "defaultUri": web.get("webStreamData", {}).get("defaultUri"), "displayName": web.get("displayName")},
+        "otherStreams": [s.get("displayName") for s in streams if s is not web],
+        "dataRetention": safe(ADMIN + "/properties/%s/dataRetentionSettings" % pid),
+        "enhancedMeasurement": safe(alpha + "/properties/%s/dataStreams/%s/enhancedMeasurementSettings" % (pid, sid)) if sid else None,
+        "googleSignals": safe(alpha + "/properties/%s/googleSignalsSettings" % pid),
+        "keyEvents": [{"eventName": k.get("eventName"), "custom": k.get("custom"), "countingMethod": k.get("countingMethod"),
+                       "createTime": k.get("createTime")}
+                      for k in safe(ADMIN + "/properties/%s/keyEvents" % pid).get("keyEvents", [])],
+        "customDimensions": [{"parameterName": d.get("parameterName"), "displayName": d.get("displayName"), "scope": d.get("scope")}
+                             for d in safe(ADMIN + "/properties/%s/customDimensions" % pid).get("customDimensions", [])],
+        "googleAdsLinks": [l.get("customerId") for l in safe(ADMIN + "/properties/%s/googleAdsLinks" % pid).get("googleAdsLinks", [])],
+    }
+    if args.json:
+        out_json(report)
+        return
+    for k, v in report.items():
+        print("## " + k)
+        print(json.dumps(v, indent=2, ensure_ascii=False))
+
+
+def cmd_landing(args):
+    """Everything sessions that started on one page did."""
+    drange = date_range(args)
+    path = args.path if args.path.startswith("/") else "/" + args.path
+    flt = ["landingPage:%s:%s" % ("beginsWith" if args.prefix else "equals", path)] + (args.filter or [])
+    if args.channel:
+        flt.append("sessionDefaultChannelGroup:equals:" + args.channel)
+    result = {}
+
+    def section(key, title, dims, metrics, order, limit=100, filters=flt):
+        rows, _, meta = run_report(dims, metrics, drange, filters, limit, order)
+        result[key] = [dict(zip(dims + metrics, r)) for r in rows]
+        if not args.json:
+            show(title, dims, metrics, rows, meta)
+
+    if not args.json:
+        print("# Sessions that landed on %s%s  (%s → %s, property %s)%s" % (
+            path, "*" if args.prefix else "", drange["startDate"], drange["endDate"], prop(),
+            "  channel=" + args.channel if args.channel else ""))
+    section("totals", "Totals", [], ["sessions", "totalUsers", "engagedSessions", "engagementRate",
+                                     "averageSessionDuration", "screenPageViewsPerSession", "keyEvents"], None)
+    section("sources", "Where they came from", ["sessionDefaultChannelGroup", "sessionSourceMedium"],
+            ["sessions", "engagedSessions", "averageSessionDuration", "keyEvents"], "-sessions")
+    section("devices", "Device / location", ["deviceCategory", "country", "city"],
+            ["sessions", "engagedSessions"], "-sessions", 25)
+    section("pages", "Pages they viewed (in those sessions)", ["pagePath"],
+            ["screenPageViews", "totalUsers"], "-screenPageViews", 50)
+    section("events", "What they did (events)", ["eventName"], ["eventCount", "totalUsers"], "-eventCount", 50)
+    section("timeline", "Visit timeline (property time zone; one row per event per minute)",
+            ["dateHourMinute", "sessionSourceMedium", "deviceCategory", "city", "pagePath", "eventName"],
+            ["eventCount"], "+dateHourMinute", args.timeline)
+    if args.json:
+        out_json({"property": prop(), "landingPage": path, "prefix": args.prefix, "dateRange": drange, **result})
+
+
+def cmd_realtime(args):
+    body = {"dimensions": [{"name": "unifiedScreenName"}], "metrics": [{"name": "activeUsers"}], "limit": 25}
+    data = post(DATA + "/properties/%s:runRealtimeReport" % prop(), body)
+    rows = [[r["dimensionValues"][0]["value"], r["metricValues"][0]["value"]] for r in data.get("rows", [])]
+    print("# Active users, last 30 minutes (property %s)" % prop())
+    table(["page title", "activeUsers"], rows)
+
+
+def cmd_metadata(args):
+    data = get(DATA + "/properties/%s/metadata" % prop())
+    for kind in ("dimensions", "metrics"):
+        items = [x["apiName"] for x in data.get(kind, []) if not args.grep or args.grep.lower() in x["apiName"].lower()]
+        print("%s (%d): %s" % (kind, len(items), ", ".join(items)))
+
+
+def add_range(p, days=28):
+    p.add_argument("--days", type=int, default=days, help="window ending today (default %d)" % days)
+    p.add_argument("--start", help="YYYY-MM-DD or NdaysAgo")
+    p.add_argument("--end", help="YYYY-MM-DD, today, yesterday (default today)")
+    p.add_argument("--filter", action="append", metavar="DIM:OP:VALUE",
+                   help="dimension filter, repeatable (ANDed). OP: " + ", ".join(FILTER_OPS))
+    p.add_argument("--json", action="store_true")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="scripts/ga/ga", description="GA4 (read-only) for zenaradesigns.com, keyless via gcloud.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("status", help="check the session and property access")
+    p.add_argument("--wait", type=int, default=0, metavar="SECONDS")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_status)
+
+    p = sub.add_parser("login", help="open a browser to sign in as %s, then verify" % ACCOUNT)
+    p.set_defaults(fn=cmd_login)
+
+    p = sub.add_parser("report", help="any GA4 Data API report")
+    add_range(p)
+    p.add_argument("--dims", default="", help="comma list, e.g. pagePath,sessionDefaultChannelGroup")
+    p.add_argument("--metrics", default="sessions,engagedSessions,keyEvents", help="comma list")
+    p.add_argument("--limit", type=int, default=50)
+    p.add_argument("--sort", help="dimension or metric to sort by; prefix + for ascending (default -first metric)")
+    p.set_defaults(fn=cmd_report)
+
+    p = sub.add_parser("landing", help="what sessions that landed on a page did: sources, pages, events, timeline")
+    p.add_argument("path", help="landing page path, e.g. /clinics")
+    add_range(p)
+    p.add_argument("--prefix", action="store_true", help="match landing pages starting with PATH")
+    p.add_argument("--channel", help='only one channel, e.g. "Organic Search"')
+    p.add_argument("--timeline", type=int, default=200, metavar="N", help="max timeline rows (default 200)")
+    p.set_defaults(fn=cmd_landing)
+
+    p = sub.add_parser("audit", help="read-only config check: stream, enhanced measurement, key events, retention, links")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_audit)
+
+    p = sub.add_parser("realtime", help="active users in the last 30 minutes")
+    p.set_defaults(fn=cmd_realtime)
+
+    p = sub.add_parser("metadata", help="list available dimension/metric API names")
+    p.add_argument("--grep")
+    p.set_defaults(fn=cmd_metadata)
+
+    args = ap.parse_args(argv)
+    try:
+        rc = args.fn(args)
+        return rc if isinstance(rc, int) else EXIT_OK
+    except GaError as e:
+        print("ga: " + e.message, file=sys.stderr)
+        return e.code
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

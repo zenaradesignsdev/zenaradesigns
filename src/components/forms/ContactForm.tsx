@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { sendContactEmail, contactFormSchema, type ContactFormData } from '@/lib/email-service';
+import { track } from '@/lib/analytics';
 
 /**
  * The interactive half of /contact, split out so the surrounding page (hero,
@@ -39,6 +40,7 @@ const ContactForm = () => {
       const result = await sendContactEmail(validatedData);
 
       if (result.success) {
+        track('generate_lead', { form_name: 'contact', project_type: validatedData.projectType });
         toast({
           title: "Message sent successfully!",
           description: result.message,

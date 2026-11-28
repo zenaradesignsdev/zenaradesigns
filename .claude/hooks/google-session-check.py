@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-UserPromptSubmit hook (zenaradesigns repo only): Google Search Console + Keyword Planner.
+UserPromptSubmit hook (zenaradesigns repo only): Google Search Console, Keyword Planner + Analytics.
 
 When a prompt mentions one of these services, check its session with the project CLI:
   - active   -> tell Claude it can use the CLI right away
-  - login    -> both CLIs share one gcloud login, so open ONE Google sign-in page in the user's
+  - login    -> all CLIs share one gcloud login, so open ONE Google sign-in page in the user's
                 browser (detached, at most once every 4 minutes) and tell Claude to wait for it
   - setup    -> pass the reason to Claude (e.g. service account not yet added to Google Ads)
 
@@ -41,6 +41,17 @@ SERVICES = [
             r"keyword[\s-]*planner|\bgads\b|google[\s-]*ads|keyword[\s-]*(research|ideas?|volumes?|data|"
             r"difficulty|opportunit|gap|list)|search[\s-]*volumes?|monthly[\s-]*searches|how many (people )?search|"
             r"\bcpc\b|cost[\s-]*per[\s-]*click|top[\s-]*of[\s-]*page[\s-]*bid|seasonality|\bseo (opportunit)", re.I),
+    },
+    {
+        "key": "ga",
+        "label": "Google Analytics 4",
+        "cli": "scripts/ga/ga",
+        "skill": ".claude/skills/ga/SKILL.md",
+        "commands": "read-only: status, report, landing, realtime, metadata",
+        "trigger": re.compile(
+            r"google[\s-]*analytics|\bga4?\b|\banalytics\b|\bsessions?\b|\bvisitors?\b|\bbounce|"
+            r"engagement[\s-]*rate|\bconversions?\b|key[\s-]*events?|landing[\s-]*pages?|"
+            r"what (did )?(they|people|visitors|users) do", re.I),
     },
 ]
 OK_TTL = 10 * 60
@@ -105,7 +116,7 @@ def main():
     if needs_login:
         if fresh(login_file, LOGIN_COOLDOWN):
             lines.append("A Google sign-in page was already opened in the user's browser %d seconds ago; one "
-                         "sign-in covers both Search Console and Keyword Planner." % (now - os.path.getmtime(login_file)))
+                         "sign-in covers Search Console, Keyword Planner and Analytics." % (now - os.path.getmtime(login_file)))
         else:
             cli = os.path.join(root, needs_login[0]["cli"])
             with open(login_log, "w") as log:
@@ -113,7 +124,7 @@ def main():
                                  stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             touch(login_file)
             lines.append("The project hook just opened a Google sign-in page for admin@zenaradesigns.com in the "
-                         "user's browser; one sign-in covers both Search Console and Keyword Planner. If no browser "
+                         "user's browser; one sign-in covers Search Console, Keyword Planner and Analytics. If no browser "
                          "window appeared, the sign-in URL is in %s." % login_log)
 
     if lines:

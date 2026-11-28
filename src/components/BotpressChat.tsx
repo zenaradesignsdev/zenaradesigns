@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Script from 'next/script';
 import { Loader2, MessageCircle, X } from 'lucide-react';
+import { track } from '@/lib/analytics';
 
 type Botpress = {
   on: (event: string, handler: () => void) => void;
@@ -170,6 +171,7 @@ export default function BotpressChat() {
 
   const openChat = () => {
     dismissGreeting();
+    track('chat_open');
     if (!ready) {
       requestLoad();
       setPendingOpen(true);

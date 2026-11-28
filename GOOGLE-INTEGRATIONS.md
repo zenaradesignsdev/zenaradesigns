@@ -25,6 +25,7 @@ If you are a future Claude session: read this whole file before touching either 
 | GSC helper for other properties | `~/.config/zenara/gsc` (local machine, not in repo) |
 | Keyword Planner CLI | `scripts/gads/gads` (in this repo; keyless, read-only — see §2) |
 | Legacy Keyword Planner helper | `~/.config/zenara/gads` (not present on every machine) |
+| GA4 CLI (read-only) | `scripts/ga/ga` — tag `G-XEHPLPLX0S`, same service account (Viewer on the property) — see §8 |
 
 Both helper scripts are plain bash/python using `curl`/`urllib` — **no npm or pip dependencies**.
 
@@ -391,12 +392,18 @@ vasanlaw; tamilbookstore not yet live/crawled.
       `heroscatering.com` (live domain is `heroes-catering.com`) and lists a dead email — fix
       prompt was drafted 2026-10-03.
 - [ ] Re-run the 28-day GSC comparison vs `GSC-BASELINE-2026-09-22.md` on/after 2026-10-20.
+- [ ] **After the `feat/ga-measurement` deploy:** once `generate_lead`, `book_call`, `phone_click`, `email_click`
+      appear in GA → Admin → Events → Recent events, star them as key events, then unstar
+      `ads_conversion_Request_quote_1` (page views of /contact). GA can't star an event before it has data.
+- [ ] Google Ads 969-176-6390 (linked to GA) is not reachable from admin@zenaradesigns.com — sign in as its
+      owner (likely zenaradesigns.co@gmail.com) and swap its conversion goals to the imported
+      `generate_lead` + `book_call`. Consider moving it under MCC 399-958-8184.
 
 ---
 
 ## 7. Security notes
 
-- `scripts/gsc/gsc`, `scripts/gads/gads` and `.claude/hooks/google-session-check.py` are safe to commit: they contain only
+- `scripts/gsc/gsc`, `scripts/gads/gads`, `scripts/ga/ga` and `.claude/hooks/google-session-check.py` are safe to commit: they contain only
   identifiers (account, service-account email, property) and get credentials from gcloud at runtime.
 - **Never commit** `~/.config/zenara/*`, gcloud credentials, OAuth client JSON files, or any
   access token. None of these belong in this repo.
@@ -406,3 +413,48 @@ vasanlaw; tamilbookstore not yet live/crawled.
 - If a token or client secret is ever exposed, rotate it: delete/recreate the OAuth client in
   Cloud Console → Google Auth Platform → Clients, and revoke the ADC login with
   `gcloud auth application-default revoke`.
+
+---
+
+## 8. Google Analytics 4 (read-only) — added 2026-11-28
+
+- **CLI:** `scripts/ga/ga` (status, report, landing, realtime, metadata). Workflow: `.claude/skills/ga/SKILL.md`.
+- **Auth:** identical chain to §1 — gcloud login for `admin@zenaradesigns.com` → impersonate
+  `zenara-gsc@composed-region-490022-b2.iam.gserviceaccount.com` with the `analytics.readonly` scope.
+  No keys, no tokens on disk.
+- **APIs enabled** in `composed-region-490022-b2` on 2026-11-28: `analyticsdata.googleapis.com`,
+  `analyticsadmin.googleapis.com`.
+- **Property access:** the service account must be a **Viewer** on the GA4 property
+  (GA → Admin → Property access management). The CLI finds the property that owns the web stream
+  `G-XEHPLPLX0S` — property **508168806** "Zenara Designs" (account 370980034). Viewer granted 2026-11-28.
+- **Where the tag runs (since 2026-11-28):** only on `zenaradesigns.com` in a production build, and not in
+  automated browsers (`navigator.webdriver`). Before this, `localhost` sent ~27% of all sessions.
+  gtag.js loads after the window `load` event when idle; events fired earlier are queued in `dataLayer`.
+- **Internal traffic:** open any page with `?ga_internal=1` once per browser/device (team members) to tag
+  that browser `traffic_type=internal`; `?ga_internal=0` clears it. GA's *Internal traffic* data filter
+  must be **Active** for this to exclude anything.
+- **Custom events** (`src/components/GoogleAnalytics.tsx` + `src/lib/analytics.ts`):
+
+  | Event | When | Params | Key event? |
+  |---|---|---|---|
+  | `generate_lead` | contact form or mini quote form sent successfully | `form_name` (contact/mini), `form_id`, `project_type` | **yes** |
+  | `book_call` | Calendly booking completed (`/contact/schedule`) | — | **yes** |
+  | `book_call_start` | date & time picked in Calendly | — | no |
+  | `phone_click` | any `tel:` link | `link_text`, `link_url` | **yes** |
+  | `email_click` | any `mailto:` link | `link_text`, `link_url` | yes |
+  | `checkout_click` | Stripe payment link (`/payment`) | `link_text`, `link_url` | no |
+  | `cta_click` | internal link to `/contact` or `/contact/schedule` | `cta_target`, `link_text` | no |
+  | `chat_open` | Zenari chat launcher opened | — | no |
+  | `newsletter_signup` | footer newsletter signup confirmed by `/api/newsletter` | — | no |
+
+  Enhanced measurement adds `scroll`, outbound `click`, `form_start`, `file_download`.
+- **Legacy key event:** `ads_conversion_Request_quote_1` fires on *page views* of `/contact` and
+  `/contact/schedule` (created for Google Ads 969-176-6390 on 2025-10-11). It is not a lead — replace it
+  with `generate_lead` + `book_call` in GA and Google Ads.
+- `newsletter_signup` fires only after `/api/newsletter` confirms the Brevo signup (`FooterNewsletter.tsx`).
+- **GA admin changes made 2026-11-28 (in the GA UI, as admin@zenaradesigns.com):** event data retention
+  2 → 14 months; *Internal Traffic* data filter Testing → **Active** (`traffic_type=internal`); enhanced
+  measurement site search **off** (false hits from `?q=`/`?s=` test URLs). Search Console was already
+  linked (since 2025-10-12, by zenaradesigns.co@gmail.com).
+- Read-only, always: never change GA settings, users, streams or data retention from this tooling.
+

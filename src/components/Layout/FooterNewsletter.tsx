@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle } from 'lucide-react';
+import { track } from '@/lib/analytics';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -29,6 +30,7 @@ export default function FooterNewsletter() {
         setError(data?.error || 'Signup failed. Please try again shortly.');
         return;
       }
+      track('newsletter_signup');
       setStatus('success');
       setEmail('');
     } catch {

@@ -22,6 +22,12 @@ joins volumes with our Search Console rankings. It shares the Search Console log
 sign-in covers both). Workflow: `.claude/skills/keyword-planner/SKILL.md`; setup: `GOOGLE-INTEGRATIONS.md` §2.
 Read-only, always: never create campaigns, budgets or billing.
 
+## Google Analytics 4 (read-only)
+
+`scripts/ga/ga` reads GA4 (tag `G-XEHPLPLX0S`) with the same login and hook as Search Console —
+`landing <path>` shows what sessions starting on a page did. Workflow: `.claude/skills/ga/SKILL.md`;
+setup: `GOOGLE-INTEGRATIONS.md` §8. Read-only, always.
+
 ## SEO context
 
 `SEO-RANKING-PLAN.md`, `SEO-IMPLEMENTED.md`, `SITE-AUDIT-2026-08.md`, `PAGE-MILESTONE-PLAN.md`,

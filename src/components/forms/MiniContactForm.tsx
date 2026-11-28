@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { SecureInput, SecureTextarea } from '@/components/ui/secure-input';
 import { useToast } from '@/hooks/use-toast';
 import { sendContactEmail, contactFormSchema } from '@/lib/email-service';
+import { track } from '@/lib/analytics';
 import type { ContactFormData } from '@/types';
 
 interface MiniContactFormProps {
@@ -55,6 +56,7 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
       const result = await sendContactEmail(validatedData);
 
       if (result.success) {
+        track('generate_lead', { form_name: 'mini', form_id: id, project_type: projectType });
         toast({ title: 'Message sent', description: result.message });
         setFormData({ name: '', email: '', phone: '', message: '' });
       } else {
