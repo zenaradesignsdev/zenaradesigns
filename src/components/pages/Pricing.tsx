@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { RelatedGuide } from '@/components/Blog/RelatedGuide';
-import { Check, ArrowRight, Star, Layers, Rocket, Gem, Leaf } from 'lucide-react';
+import { Check, ArrowRight, Star, Layers, Rocket, Gem, Snowflake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FaqDisclosureList } from '@/components/FaqDisclosureList';
 import { memo, useMemo, useEffect, useRef, useState } from 'react';
@@ -300,14 +300,14 @@ const Pricing = () => {
             </FadeIn>
             <FadeIn delay={360}>
               <div className="flex justify-center mt-8 sm:mt-10">
-                <div className="group relative inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 border border-amber-300/30 bg-amber-400/[0.07] backdrop-blur-sm overflow-hidden">
+                <div className="group relative inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 border border-sky-200/30 bg-sky-300/[0.08] backdrop-blur-sm overflow-hidden">
                   {/* Soft pulsing wash */}
-                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-400/10 via-amber-300/[0.04] to-amber-400/10 animate-pulse pointer-events-none" />
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-sky-300/10 via-white/[0.05] to-sky-300/10 animate-pulse pointer-events-none" />
                   {/* Shine sweep */}
-                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-200/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform [transition-duration:1400ms] pointer-events-none" />
-                  <Leaf className="h-4 w-4 text-amber-300 relative z-10 flex-shrink-0" strokeWidth={1.75} />
-                  <span className="relative z-10 text-xs sm:text-sm font-medium text-amber-100/90 tracking-wide">
-                    Fall Offer — <span className="text-amber-300 font-semibold">$500 off</span> Starter &amp; Small Business plans
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform [transition-duration:1400ms] pointer-events-none" />
+                  <Snowflake className="h-4 w-4 text-sky-200 relative z-10 flex-shrink-0 animate-[spin_12s_linear_infinite] motion-reduce:animate-none" aria-hidden="true" strokeWidth={1.75} />
+                  <span className="relative z-10 text-xs sm:text-sm font-medium text-sky-50/90 tracking-wide">
+                    Winter Offer — <span className="text-sky-200 font-semibold">$500 off</span> Starter &amp; Small Business plans
                   </span>
                 </div>
               </div>
@@ -331,11 +331,11 @@ const Pricing = () => {
                   </div>
                 )}
                 
-                <div className={`pricing-card pricing-card-container bg-slate-900/90 backdrop-blur-sm rounded-xl p-6 sm:p-8 border shadow-2xl transition-all duration-500 min-h-[600px] flex flex-col relative overflow-hidden group-hover:-translate-y-2 ${plan.popular ? 'border-cyan-500/50 shadow-cyan-500/20' : 'border-slate-800/50'} ${plan.savings ? 'ring-1 ring-amber-300/20' : ''}`}>
+                <div className={`pricing-card pricing-card-container bg-slate-900/90 backdrop-blur-sm rounded-xl p-6 sm:p-8 border shadow-2xl transition-all duration-500 min-h-[600px] flex flex-col relative overflow-hidden group-hover:-translate-y-2 ${plan.popular ? 'border-cyan-500/50 shadow-cyan-500/20' : 'border-slate-800/50'} ${plan.savings ? 'ring-1 ring-sky-200/25' : ''}`}>
                   {/* Promo corner ribbon */}
                   {plan.savings && (
                     <div className="absolute top-0 right-0 z-20 h-24 w-24 overflow-hidden pointer-events-none" aria-hidden="true">
-                      <div className="absolute top-[20px] right-[-38px] w-[150px] rotate-45 bg-gradient-to-r from-amber-400 to-orange-500 py-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-950 shadow-lg">
+                      <div className="absolute top-[20px] right-[-38px] w-[150px] rotate-45 bg-gradient-to-r from-sky-200 via-white to-sky-300 py-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-950 shadow-lg">
                         {plan.savings}
                       </div>
                     </div>
@@ -352,8 +352,8 @@ const Pricing = () => {
                       <p className="bg-gradient-to-r from-cyan-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient font-light mb-3 sm:mb-4 text-sm sm:text-base">{plan.subtitle}</p>
                       {plan.originalPrice && (
                         <div className="flex items-center justify-center gap-2.5 mb-1">
-                          <span className="text-xl sm:text-2xl font-light text-white/35 line-through decoration-amber-300/50">{plan.originalPrice}</span>
-                          <span className="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-300/35 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-amber-300 tracking-wide">
+                          <span className="text-xl sm:text-2xl font-light text-white/35 line-through decoration-sky-200/50">{plan.originalPrice}</span>
+                          <span className="inline-flex items-center rounded-full bg-sky-300/15 border border-sky-200/35 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-sky-200 tracking-wide">
                             {plan.savings}
                           </span>
                         </div>

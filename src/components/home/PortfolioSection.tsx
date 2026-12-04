@@ -121,9 +121,13 @@ const PortfolioSection = () => {
             </FadeIn>
           </div>
 
-          {/* Right Side - Vertical Sliding Animation */}
-          <div className="relative h-[350px] sm:h-[450px] md:h-[550px] lg:h-[600px] overflow-hidden order-2 lg:order-1">
-            <div className="absolute inset-0 flex flex-col animate-vertical-scroll-smooth">
+          {/* Right Side - vertical auto-scrolling showcase.
+              The track is only top-anchored (not inset-0) so its height is its content:
+              translateY(-50%) then moves exactly one set of cards and the loop is seamless.
+              Edges fade with a mask rather than overlay strips, so they match any background.
+              Hover or keyboard focus pauses it; reduced-motion users get a still list. */}
+          <div className="group relative h-[350px] sm:h-[450px] md:h-[550px] lg:h-[600px] overflow-hidden order-2 lg:order-1 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+            <div className="absolute inset-x-0 top-0 flex flex-col animate-vertical-scroll-smooth group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:animate-none">
               {/* Items + duplicate for seamless loop. The second copy exists only so the loop is seamless: it is hidden
                   from assistive tech and its titles aren't headings, so the page
                   outline lists each project once. */}
@@ -131,15 +135,18 @@ const PortfolioSection = () => {
                 const isLoopCopy = index >= PORTFOLIO_ITEMS.length;
                 const TitleTag = isLoopCopy ? 'p' : 'h3';
                 return (
-                  <div key={index} className="flex-shrink-0 mb-6" aria-hidden={isLoopCopy || undefined}>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl overflow-hidden">
-                      <div className={`aspect-video bg-gradient-to-br ${item.gradient} p-6`}>
+                  <div key={index} className="flex-shrink-0 pb-6" aria-hidden={isLoopCopy || undefined}>
+                    {/* No backdrop-blur: blurring behind a moving element repaints every frame. */}
+                    <div className="rounded-2xl border border-white/15 bg-slate-900/50 shadow-2xl overflow-hidden transition-colors duration-300 hover:border-cyan-300/40">
+                      <div className={`aspect-video bg-gradient-to-br ${item.gradient} p-4 sm:p-6`}>
                         <div className="h-full bg-white/90 rounded-xl shadow-lg overflow-hidden">
                           <SafeImage
                             src={item.src}
-                            alt={item.alt}
+                            alt={isLoopCopy ? '' : item.alt}
                             className="w-full h-full object-cover"
                             priority={index === 0}
+                            // Eager so cards never scroll into view blank; the copies reuse the same files.
+                            loading="eager"
                             quality={85}
                             sizes="(max-width: 640px) calc(100vw - 112px), (max-width: 1024px) calc(50vw - 80px), 540px"
                           />
@@ -154,8 +161,6 @@ const PortfolioSection = () => {
                 );
               })}
             </div>
-            <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-slate-900 via-cyan-900/50 to-transparent pointer-events-none z-10"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-900 via-cyan-900/50 to-transparent pointer-events-none z-10"></div>
           </div>
         </div>
       </div>

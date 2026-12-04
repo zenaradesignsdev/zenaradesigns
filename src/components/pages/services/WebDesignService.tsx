@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { RelatedGuide } from '@/components/Blog/RelatedGuide';
-import { ArrowRight, ArrowUpRight, Check, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Snowflake, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SafeImage } from '@/components/ui/safe-image';
 import { FadeIn } from '@/components/ui/fade-in';
@@ -538,10 +538,11 @@ const WebDesignService = () => {
           {PLANS.some((plan) => plan.originalPrice) && (
             <FadeIn delay={120}>
               <div className="flex justify-center mb-8 sm:mb-10">
-                <div className="group relative inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 border border-amber-300/30 bg-amber-400/[0.07] backdrop-blur-sm overflow-hidden">
-                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-400/10 via-amber-300/[0.04] to-amber-400/10 animate-pulse pointer-events-none" />
-                  <span className="relative z-10 text-xs sm:text-sm font-medium text-amber-100/90 tracking-wide">
-                    Fall Offer — <span className="text-amber-300 font-semibold">$500 off</span> Starter &amp; Small Business plans
+                <div className="group relative inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 border border-sky-200/30 bg-sky-300/[0.08] backdrop-blur-sm overflow-hidden">
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-sky-300/10 via-white/[0.05] to-sky-300/10 animate-pulse pointer-events-none" />
+                  <Snowflake className="h-4 w-4 text-sky-200 relative z-10 flex-shrink-0 animate-[spin_12s_linear_infinite] motion-reduce:animate-none" aria-hidden="true" strokeWidth={1.75} />
+                  <span className="relative z-10 text-xs sm:text-sm font-medium text-sky-50/90 tracking-wide">
+                    Winter Offer — <span className="text-sky-200 font-semibold">$500 off</span> Starter &amp; Small Business plans
                   </span>
                 </div>
               </div>
@@ -569,8 +570,8 @@ const WebDesignService = () => {
                   <p className="text-white/50 text-xs uppercase tracking-[0.15em] font-medium mb-3">{plan.name}</p>
                   {plan.originalPrice && (
                     <div className="flex items-center justify-center gap-2 mb-1">
-                      <span className="text-base font-light text-white/35 line-through decoration-amber-300/50">{plan.originalPrice}</span>
-                      <span className="text-[10px] font-semibold text-amber-300 bg-amber-400/15 border border-amber-300/35 rounded-full px-2 py-0.5 whitespace-nowrap">$500 OFF</span>
+                      <span className="text-base font-light text-white/35 line-through decoration-sky-200/50">{plan.originalPrice}</span>
+                      <span className="text-[10px] font-semibold text-sky-200 bg-sky-300/15 border border-sky-200/35 rounded-full px-2 py-0.5 whitespace-nowrap">$500 OFF</span>
                     </div>
                   )}
                   <p className="text-3xl sm:text-4xl font-light text-white mb-2">{plan.price}</p>

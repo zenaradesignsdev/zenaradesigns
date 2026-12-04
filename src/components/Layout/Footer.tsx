@@ -2,8 +2,8 @@
 // newsletter form (FooterNewsletter) ship JavaScript.
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react';
-import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_E164, INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL, LINKTREE_URL } from '@/lib/constants';
+import { ArrowRight, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_E164, INSTAGRAM_URL, LINKEDIN_URL, TIKTOK_URL, YOUTUBE_URL, LINKTREE_URL } from '@/lib/constants';
 import { TikTokIcon, LinktreeIcon } from '@/components/Layout/BrandIcons';
 import FooterNav from './FooterNav';
 import FooterNewsletter from './FooterNewsletter';
@@ -12,6 +12,7 @@ const logo = '/images/zenara-logo-v5.svg';
 
 const SOCIAL_LINKS = [
   { href: INSTAGRAM_URL, ariaLabel: 'Follow us on Instagram @zenaradesignsinc', Icon: Instagram },
+  { href: LINKEDIN_URL, ariaLabel: 'Follow Zenara Designs on LinkedIn', Icon: Linkedin },
   { href: TIKTOK_URL, ariaLabel: 'Follow us on TikTok @zenaradesigns', Icon: TikTokIcon },
   { href: YOUTUBE_URL, ariaLabel: 'Subscribe to us on YouTube @ZenaraDesigns', Icon: Youtube },
   { href: LINKTREE_URL, ariaLabel: 'All our links on Linktree', Icon: LinktreeIcon },
@@ -91,24 +92,28 @@ const Footer = () => {
               </li>
             </ul>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {SOCIAL_LINKS.map(({ href, ariaLabel, Icon }) => (
-                <a
-                  key={href}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={ariaLabel}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition-colors hover:border-cyan-400/50 hover:text-cyan-400"
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </a>
-              ))}
+            {/* Icons and CTA on separate rows: five icons plus the button don't
+                fit one line in this column, and a wrapped button looked misaligned. */}
+            <div className="flex flex-col items-start gap-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {SOCIAL_LINKS.map(({ href, ariaLabel, Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={ariaLabel}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition-colors hover:border-cyan-400/50 hover:text-cyan-400"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
               <Link
                 href="/contact"
-                className="ml-auto inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-3.5 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:ml-2"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-3.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
               >
-                <span className="sm:hidden">Let&apos;s talk</span><span className="hidden sm:inline">Start a project</span>
+                Start a project
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>

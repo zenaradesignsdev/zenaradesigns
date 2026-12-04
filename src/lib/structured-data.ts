@@ -5,6 +5,7 @@ import {
   BUSINESS_PHONE_E164,
   GOOGLE_MAPS_URL,
   INSTAGRAM_URL,
+  LINKEDIN_URL,
   LINKTREE_URL,
   ORGANIZATION_ID,
   SERVICE_LINKS,
@@ -56,7 +57,7 @@ export const BUSINESS_INFO = {
     'Whitby',
   ],
   googleMapsUrl: GOOGLE_MAPS_URL,
-  sameAs: [INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL, LINKTREE_URL, GOOGLE_MAPS_URL],
+  sameAs: [INSTAGRAM_URL, LINKEDIN_URL, TIKTOK_URL, YOUTUBE_URL, LINKTREE_URL, GOOGLE_MAPS_URL],
   // Matches the payment FAQ on /pricing.
   paymentAccepted: 'Credit Card, Interac e-Transfer, Cheque',
 };

@@ -901,8 +901,9 @@
   animation: vertical-scroll 15s linear infinite;
 }
 
+/* One full set of cards per cycle (~1,750px on desktop): ~45px/s, slow enough to read. */
 .animate-vertical-scroll-smooth {
-  animation: vertical-scroll-smooth 20s linear infinite;
+  animation: vertical-scroll-smooth 40s linear infinite;
 }
 
 /* Space Theme Animations */

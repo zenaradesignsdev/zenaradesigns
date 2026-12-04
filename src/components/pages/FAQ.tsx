@@ -190,7 +190,7 @@ const FAQ = () => {
           </FadeIn>
 
           <FadeIn delay={200} className="text-center mt-6">
-            <Link href="/contact" className="text-cyan-400 hover:text-purple-400 transition-colors text-sm font-medium">
+            <Link href="/contact" className="-my-1 inline-block py-1 text-cyan-400 hover:text-purple-400 transition-colors text-sm font-medium">
               Or see our full contact page →
             </Link>
           </FadeIn>

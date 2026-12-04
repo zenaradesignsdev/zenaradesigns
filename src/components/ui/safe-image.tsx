@@ -5,6 +5,7 @@ interface ImageProps {
   alt: string;
   className?: string;
   priority?: boolean;
+  loading?: 'eager' | 'lazy';
   sizes?: string;
   quality?: number;
   width?: number;
@@ -17,6 +18,7 @@ export const SafeImage = ({
   alt,
   className,
   priority = false,
+  loading,
   sizes,
   quality,
   width,
@@ -36,6 +38,7 @@ export const SafeImage = ({
         height={height || 600}
         className={className}
         priority={priority}
+        loading={priority ? undefined : loading}
         sizes={defaultSizes}
         quality={quality}
         onLoad={onLoad}
@@ -51,6 +54,7 @@ export const SafeImage = ({
         fill
         className={objectFitClass}
         priority={priority}
+        loading={priority ? undefined : loading}
         sizes={defaultSizes}
         quality={quality}
         onLoad={onLoad}

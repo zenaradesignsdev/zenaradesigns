@@ -125,7 +125,7 @@ const Contact = () => {
                       <p className="text-xs text-white/40 uppercase tracking-[0.15em] font-medium mb-0.5">Email</p>
                       <a
                         href={`mailto:${BUSINESS_EMAIL}`}
-                        className="text-white/80 hover:text-cyan-300 transition-colors duration-300 text-sm font-light"
+                        className="-my-1 inline-block py-1 text-white/80 hover:text-cyan-300 transition-colors duration-300 text-sm font-light"
                       >
                         {BUSINESS_EMAIL}
                       </a>
@@ -139,7 +139,7 @@ const Contact = () => {
                       <p className="text-xs text-white/40 uppercase tracking-[0.15em] font-medium mb-0.5">Phone</p>
                       <a
                         href={`tel:${BUSINESS_PHONE_E164}`}
-                        className="text-white/80 hover:text-cyan-300 transition-colors duration-300 text-sm font-light"
+                        className="-my-1 inline-block py-1 text-white/80 hover:text-cyan-300 transition-colors duration-300 text-sm font-light"
                       >
                         {BUSINESS_PHONE}
                       </a>
