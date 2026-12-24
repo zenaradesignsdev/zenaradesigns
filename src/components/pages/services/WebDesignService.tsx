@@ -170,7 +170,7 @@ const FEATURED_WORK = [
     industry: 'Security & smart home',
     url: 'iksmartsolution.ca',
     href: 'https://www.iksmartsolution.ca/',
-    image: '/images/iksmartsolutions.jpg',
+    image: '/images/ik-smart-solution.jpg',
     imageAlt: 'IK Smart Solution website — security systems and smart home integrator',
   },
   {

@@ -89,7 +89,7 @@ const featured: FeaturedProject[] = [
     description:
       'Website for a Toronto security systems integrator specializing in custom surveillance, access control, and smart home installations for residential and commercial properties.',
     url: 'https://www.iksmartsolution.ca/',
-    image: '/images/iksmartsolutions.jpg',
+    image: '/images/ik-smart-solution.jpg',
     imageAlt: 'IK Smart Solution Website — custom security and smart home systems integrator',
     flip: false,
     caseStudy: '/projects/ik-smart-solution',

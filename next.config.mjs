@@ -93,7 +93,6 @@ const PNG_TO_JPG = [
   'jbloans',
   'ashcam-site',
   'fungen-events',
-  'iksmartsolutions',
 ];
 
 const INDUSTRY_HUBS = ['lawyers', 'accountants', 'clinics', 'renovations'];
@@ -139,6 +138,8 @@ const nextConfig = {
       // Project screenshots moved from PNG to JPG; keep old image URLs working.
       { source: '/images/heroes-catering.png', destination: '/images/heroes-catering.jpg', permanent: true },
       { source: '/images/pattys-delights.png', destination: '/images/pattys-delights.jpg', permanent: true },
+      // Renamed with the 2026-12 redesign so image caches can't serve the old screenshot.
+      { source: '/images/iksmartsolutions.:ext(png|jpg)', destination: '/images/ik-smart-solution.jpg', permanent: true },
       // Opaque photos and screenshots re-saved as JPG (2026-10-25); same reason.
       ...PNG_TO_JPG.map((name) => ({ source: `/images/${name}.png`, destination: `/images/${name}.jpg`, permanent: true })),
     ];

@@ -149,7 +149,7 @@ export const allProjects: RecentWorkProject[] = [
     name: 'IK Smart Solution',
     tag: 'Security & Smart Home',
     description: 'Custom surveillance, access control, and smart home installations for residential and commercial properties.',
-    image: '/images/iksmartsolutions.jpg',
+    image: '/images/ik-smart-solution.jpg',
     imageAlt: 'IK Smart Solution website — custom security and smart home systems integrator',
     slug: 'ik-smart-solution',
     url: 'https://www.iksmartsolution.ca/',

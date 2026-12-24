@@ -121,6 +121,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'jb-loans': new Date('2026-10-25T00:00:00Z'),
     'heroes-catering': new Date('2026-10-25T00:00:00Z'),
     'canada-tamil-books': new Date('2026-12-24T00:00:00Z'),
+    'ik-smart-solution': new Date('2026-12-24T00:00:00Z'),
   };
   const caseStudyRoutes: MetadataRoute.Sitemap = caseStudySlugs.map((slug) => ({
     url: `${baseUrl}/projects/${slug}`,

@@ -528,7 +528,7 @@ export const caseStudies: CaseStudy[] = [
       desktop: {
         src: '/images/case-studies/ik-smart/site-desktop-full.jpg',
         width: 1440,
-        height: 7204,
+        height: 8628,
         alt: 'The IK Smart Solution homepage on a laptop, from the hero down to the footer',
       },
       mobile: {
@@ -538,7 +538,7 @@ export const caseStudies: CaseStudy[] = [
         alt: 'The IK Smart Solution homepage on a phone',
       },
       hero: {
-        src: '/images/case-studies/ik-smart/site-desktop-hero.jpg',
+        src: '/images/case-studies/ik-smart/homepage-hero.jpg',
         width: 1600,
         height: 1000,
         alt: 'IK Smart Solution homepage hero: “Intelligent security for every property” over a modern house at dusk',
@@ -573,14 +573,14 @@ export const caseStudies: CaseStudy[] = [
       panelBg: '#0D0D11',
       panelGlow: 'rgba(242,187,8,0.14)',
       typography: [
-        { role: 'Website headlines', family: 'Archivo Narrow', font: 'archivoNarrow', weight: 700 },
+        { role: 'Website headlines', family: 'Archivo', font: 'archivo', weight: 600 },
         { role: 'Cards & flyer', family: 'Montserrat', font: 'montserrat', weight: 700 },
       ],
       palette: [
         { name: 'Onyx', hex: '#0D0D11', note: 'Business cards & dark flyer', ink: '#FFFFFF' },
-        { name: 'Charcoal', hex: '#131313', note: 'Website background', ink: '#FFFFFF' },
+        { name: 'Graphite', hex: '#151A1E', note: 'Website text & dark sections', ink: '#FFFFFF' },
         { name: 'Signal Yellow', hex: '#FFC107', note: 'Logo, buttons & highlights', ink: '#0D0D11' },
-        { name: 'Soft Gold', hex: '#FFE4AF', note: 'Button gradient', ink: '#0D0D11' },
+        { name: 'Cool Paper', hex: '#F0F3F4', note: 'Website background', ink: '#0D0D11' },
       ],
     },
     card: {
