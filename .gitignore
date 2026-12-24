@@ -47,6 +47,17 @@ gsc-audit-report-*.md
 pagespeed-audit-report.md
 gsc-audit-report.md
 
+# Search/keyword/analytics analysis and the Google CLIs. This repo is public:
+# they hold performance data, account identifiers and client notes. They live
+# only on the owner's machine, so back them up and avoid `git clean -x`.
+/seo-analysis/
+/scripts/seo/
+/scripts/gsc/
+/scripts/gads/
+/scripts/ga/
+/scripts/gsc-audit.js
+/scripts/GSC_SETUP.md
+
 # Playwright MCP test artifacts
 .playwright-mcp/
 .vercel

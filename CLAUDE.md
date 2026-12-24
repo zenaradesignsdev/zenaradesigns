@@ -30,5 +30,13 @@ setup: `GOOGLE-INTEGRATIONS.md` §8. Read-only, always.
 
 ## SEO context
 
-`SEO-RANKING-PLAN.md`, `SEO-IMPLEMENTED.md`, `SITE-AUDIT-2026-08.md`, `PAGE-MILESTONE-PLAN.md`,
-`GSC-BASELINE-2026-09-22.md`, `GSC-SNAPSHOT-2026-12-24.md` (latest numbers).
+`SEO-RANKING-PLAN.md`, `SEO-IMPLEMENTED.md`, `SITE-AUDIT-2026-08.md`, `PAGE-MILESTONE-PLAN.md`.
+
+## Periodic SEO analysis (local only)
+
+Dated Search Console, keyword and Analytics snapshots, reports and an action log live in `seo-analysis/`. Run them with
+the `seo-analysis` skill (`.claude/skills/seo-analysis/SKILL.md`).
+
+**This GitHub repo is public.** `seo-analysis/` and `scripts/{seo,gsc,gads,ga}` are git-ignored: never force-add them or
+copy their numbers into tracked files, commits or PRs. A fresh clone doesn't have them, so the Google CLIs above work
+only on the owner's machine. `scripts/indexnow-submit.mjs` stays tracked because a GitHub workflow runs it.

@@ -21,9 +21,9 @@ If you are a future Claude session: read this whole file before touching either 
 | GSC service account | `zenara-gsc@composed-region-490022-b2.iam.gserviceaccount.com` (Full user in GSC) |
 | Google Ads manager account (MCC) | **399-958-8184** "Zenara Designs" — CAD, America/Toronto |
 | Google Ads API access level | **Basic** (approved 2026-10-03) |
-| GSC CLI for zenaradesigns.com | `scripts/gsc/gsc` (in this repo; no secrets — see §1) |
+| GSC CLI for zenaradesigns.com | `scripts/gsc/gsc` (local only, git-ignored; no secrets — see §1) |
 | GSC helper for other properties | `~/.config/zenara/gsc` (local machine, not in repo) |
-| Keyword Planner CLI | `scripts/gads/gads` (in this repo; keyless, read-only — see §2) |
+| Keyword Planner CLI | `scripts/gads/gads` (local only, git-ignored; keyless, read-only — see §2) |
 | Legacy Keyword Planner helper | `~/.config/zenara/gads` (not present on every machine) |
 | GA4 CLI (read-only) | `scripts/ga/ga` — tag `G-XEHPLPLX0S`, same service account (Viewer on the property) — see §8 |
 
@@ -392,7 +392,7 @@ vasanlaw; tamilbookstore not yet live/crawled.
 - [ ] Heroes Catering site points canonical/OG/schema/sitemap at the non-existent
       `heroscatering.com` (live domain is `heroes-catering.com`) and lists a dead email — fix
       prompt was drafted 2026-10-03.
-- [x] Re-run the 28-day GSC comparison vs `GSC-BASELINE-2026-09-22.md`: see `GSC-SNAPSHOT-2026-12-24.md`.
+- [x] Re-run the 28-day GSC comparison vs the 2026-09-22 baseline: see `seo-analysis/runs/`.
 - [ ] **After the `feat/ga-measurement` deploy:** once `generate_lead`, `book_call`, `phone_click`, `email_click`
       appear in GA → Admin → Events → Recent events, star them as key events, then unstar
       `ads_conversion_Request_quote_1` (page views of /contact). GA can't star an event before it has data.
@@ -404,8 +404,8 @@ vasanlaw; tamilbookstore not yet live/crawled.
 
 ## 7. Security notes
 
-- `scripts/gsc/gsc`, `scripts/gads/gads`, `scripts/ga/ga` and `.claude/hooks/google-session-check.py` are safe to commit: they contain only
-  identifiers (account, service-account email, property) and get credentials from gcloud at runtime.
+- `scripts/{seo,gsc,gads,ga}` and `seo-analysis/` are git-ignored because this repo is public (since 2026-12-24). The CLIs hold
+  no secrets, only identifiers (account, service-account email, property), and get credentials from gcloud at runtime.
 - **Never commit** `~/.config/zenara/*`, gcloud credentials, OAuth client JSON files, or any
   access token. None of these belong in this repo.
 - Never create a service-account key file (org policy blocks it; don't work around it).

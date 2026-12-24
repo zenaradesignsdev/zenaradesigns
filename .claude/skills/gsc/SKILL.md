@@ -54,7 +54,8 @@ scripts/gsc/gsc delete-sitemap <sitemap-url>           # WRITE (asks the user fi
 ## 3. Playbooks
 
 - **How are we doing?** `compare --days 28` (pages), then `compare --days 28 --dims query`.
-  Compare against `GSC-BASELINE-2026-09-22.md` and the baseline in `GOOGLE-INTEGRATIONS.md` §5.
+  Compare against `seo-analysis/history.csv` and the latest `seo-analysis/runs/<date>/report.md`.
+  For a full periodic report use the `seo-analysis` skill.
 - **Quick wins:** `query --dims query,page --days 90 --all --json` → queries at position 8–20 with
   real impressions. Those pages get title/H1/intro/internal-link work first.
 - **Low CTR:** pages with many impressions, position ≤ 10 and CTR well below peers → rewrite
