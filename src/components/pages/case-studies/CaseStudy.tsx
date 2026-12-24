@@ -9,6 +9,7 @@ import { FadeIn } from '@/components/ui/fade-in';
 import { TextReveal } from '@/components/ui/text-reveal';
 import { getCaseStudy, type CaseStudy as CaseStudyData } from '@/lib/case-studies';
 import { caseStudyFonts } from '@/lib/case-study-fonts';
+import deviceSlices from '@/lib/device-slices.json';
 
 /**
  * How far a full-page screenshot travels inside a device screen, as a share of
@@ -18,6 +19,63 @@ import { caseStudyFonts } from '@/lib/case-study-fonts';
 function scrollStyle(img: { width: number; height: number }, screenRatio: number, seconds: number) {
   const end = -(1 - screenRatio * (img.width / img.height)) * 100;
   return { '--scroll-end': `${end.toFixed(2)}%`, '--scroll-duration': `${seconds}s` } as CSSProperties;
+}
+
+/**
+ * The full-page screenshot is up to 25,000px tall, so it's served as short
+ * pre-made WebP slices (scripts/slice-case-study-screens.mjs) instead of going
+ * through the image optimizer: the first screen paints almost at once, and
+ * nobody waits for an on-demand conversion.
+ */
+function sliceScreen(img: { src: string; width: number; height: number }, device: keyof typeof deviceSlices) {
+  const { width, sliceHeight, overlap } = deviceSlices[device];
+  const height = Math.round((img.height * width) / img.width);
+  const folder = img.src.slice(0, img.src.lastIndexOf('/'));
+  return Array.from({ length: Math.ceil(height / sliceHeight) }, (_, n) => ({
+    src: `${folder}/scroll/${device}-${n}.webp`,
+    width,
+    height: Math.min(sliceHeight + overlap, height - n * sliceHeight),
+    // Drawn over the repeated rows at the end of the previous slice, so no
+    // hairline shows between them. Margin percentages are relative to width.
+    marginTop: n === 0 ? undefined : `${(-overlap / width) * 100}%`,
+  }));
+}
+
+function ScreenScroll({
+  img,
+  device,
+  screenRatio,
+  seconds,
+}: {
+  img: CaseStudyData['screens']['desktop'];
+  device: keyof typeof deviceSlices;
+  screenRatio: number;
+  seconds: number;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={img.alt}
+      className="cs-screen-scroll will-change-transform"
+      style={scrollStyle(img, screenRatio, seconds)}
+    >
+      {sliceScreen(img, device).map((slice, n) => (
+        <Image
+          key={slice.src}
+          src={slice.src}
+          alt=""
+          width={slice.width}
+          height={slice.height}
+          unoptimized
+          // The rest can't be lazy: they are clipped by the device screen, so
+          // the browser would only fetch each one as it scrolls into view.
+          {...(n === 0 ? { priority: true } : { loading: 'eager', fetchPriority: 'low' })}
+          style={{ marginTop: slice.marginTop }}
+          className="relative block h-auto w-full"
+        />
+      ))}
+    </div>
+  );
 }
 
 const LOGO_MASKS = {
@@ -37,17 +95,7 @@ function Laptop({ img }: { img: CaseStudyData['screens']['desktop'] }) {
       <div className="relative rounded-t-[14px] sm:rounded-t-[22px] border border-white/15 bg-[#0b0d12] p-[1.6%] pb-[2.2%] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
         <span className="absolute left-1/2 top-[0.7%] h-1 w-1 -translate-x-1/2 rounded-full bg-white/20" />
         <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] bg-[#0D151F]">
-          <div className="cs-screen-scroll will-change-transform" style={scrollStyle(img, 10 / 16, 34)}>
-            <Image
-              src={img.src}
-              alt={img.alt}
-              width={img.width}
-              height={img.height}
-              priority
-              sizes="(max-width: 1024px) 90vw, 860px"
-              className="block h-auto w-full"
-            />
-          </div>
+          <ScreenScroll img={img} device="desktop" screenRatio={10 / 16} seconds={34} />
           {/* Glass glare */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
         </div>
@@ -64,16 +112,7 @@ function Phone({ img }: { img: CaseStudyData['screens']['mobile'] }) {
   return (
     <div className="cs-device relative rounded-[18%/8.5%] border border-white/20 bg-[#0b0d12] p-[5%] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.95)]">
       <div className="relative aspect-[390/844] overflow-hidden rounded-[13%/6%] bg-[#0D151F]">
-        <div className="cs-screen-scroll will-change-transform" style={scrollStyle(img, 844 / 390, 30)}>
-          <Image
-            src={img.src}
-            alt={img.alt}
-            width={img.width}
-            height={img.height}
-            sizes="(max-width: 640px) 34vw, 220px"
-            className="block h-auto w-full"
-          />
-        </div>
+        <ScreenScroll img={img} device="mobile" screenRatio={844 / 390} seconds={30} />
         {/* Dynamic island */}
         <span className="absolute left-1/2 top-[2.2%] h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
       </div>

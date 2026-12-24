@@ -1694,14 +1694,15 @@
 
 /* Case study device mockups: the full-page screenshot scrolls inside the
    screen. --scroll-end is how far to travel, as a share of the image's own
-   height (image height minus screen height, over image height). */
+   height (image height minus screen height, over image height). The opening
+   hold is short and the easing starts briskly, or the page looks stuck. */
 @keyframes cs-screen-scroll {
-  0%, 8% { transform: translateY(0); }
-  46%, 54% { transform: translateY(var(--scroll-end)); }
-  92%, 100% { transform: translateY(0); }
+  0%, 2% { transform: translateY(0); }
+  46%, 52% { transform: translateY(var(--scroll-end)); }
+  96%, 100% { transform: translateY(0); }
 }
 
-.cs-screen-scroll { animation: cs-screen-scroll var(--scroll-duration, 30s) ease-in-out infinite; }
+.cs-screen-scroll { animation: cs-screen-scroll var(--scroll-duration, 30s) cubic-bezier(0.3, 0.15, 0.6, 1) infinite; }
 .cs-device:hover .cs-screen-scroll { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {

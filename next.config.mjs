@@ -204,6 +204,12 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      // Case study mockup slices skip the image optimizer, so cache them in the
+      // browser. File names aren't hashed, hence a day rather than forever.
+      {
+        source: '/images/case-studies/:project/scroll/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
       {
         source: '/api/send-email',
         headers: [

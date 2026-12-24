@@ -47,7 +47,11 @@ export interface CaseStudy {
   /** Tint mixed into the glow behind the devices */
   accent: string;
   screens: {
-    /** Full-page desktop capture, scrolled inside a 16:10 laptop screen */
+    /**
+     * Full-page desktop capture, scrolled inside a 16:10 laptop screen. After
+     * adding or replacing either full-page capture, run
+     * scripts/slice-case-study-screens.mjs: the page loads the slices, not this file.
+     */
     desktop: Img;
     /** Full-page mobile capture, scrolled inside a 390:844 phone screen */
     mobile: Img;

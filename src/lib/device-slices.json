@@ -1,0 +1,4 @@
+{
+  "desktop": { "width": 1200, "sliceHeight": 800, "overlap": 4 },
+  "mobile": { "width": 480, "sliceHeight": 1050, "overlap": 4 }
+}
