@@ -50,15 +50,16 @@ const REFRESHED_PATHS = new Set([
   '/web-design/richmond-hill',
   '/web-design/vaughan',
   '/web-design/mississauga',
-  '/projects',
 ]);
 // The winter offer went live on 2026-12-04.
 const offerUpdated = new Date('2026-12-04T00:00:00Z');
 const OFFER_PATHS = new Set(['/pricing', '/services/web-design']);
 // 2026-12-24: redesign page retargeted at Toronto; every city page gained links
-// to it and to the website cost guides.
+// to it and to the website cost guides; /projects and
+// /services/ecommerce gained Canada Tamil Books.
 const linksUpdated = new Date('2026-12-24T00:00:00Z');
-const isLinksUpdated = (path: string) => path === '/services/website-redesign' || path.startsWith('/web-design/');
+const LINKS_PATHS = new Set(['/services/website-redesign', '/services/ecommerce', '/projects']);
+const isLinksUpdated = (path: string) => LINKS_PATHS.has(path) || path.startsWith('/web-design/');
 const newestPost = new Date(Math.max(...blogPosts.map((post) => post.publishedAt.getTime())));
 const modifiedFor = (path: string) =>
   path === '/blog' ? newestPost : isLinksUpdated(path) ? linksUpdated : OFFER_PATHS.has(path) ? offerUpdated : REFRESHED_PATHS.has(path) ? claimsAndProofUpdated : UPDATED_PATHS.has(path) ? contentUpdated : lastModified;
@@ -119,6 +120,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const caseStudyPublished: Record<string, Date> = {
     'jb-loans': new Date('2026-10-25T00:00:00Z'),
     'heroes-catering': new Date('2026-10-25T00:00:00Z'),
+    'canada-tamil-books': new Date('2026-12-24T00:00:00Z'),
   };
   const caseStudyRoutes: MetadataRoute.Sitemap = caseStudySlugs.map((slug) => ({
     url: `${baseUrl}/projects/${slug}`,

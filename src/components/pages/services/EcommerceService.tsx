@@ -21,6 +21,27 @@ const CAPABILITIES = [
   { title: 'Order Automation', body: 'Confirmations, shipping notifications, abandoned cart recovery, and CRM integrations that save hours of manual work.' },
 ];
 
+const FEATURED_BUILDS = [
+  {
+    name: 'Canada Tamil Books',
+    label: 'Multilingual Shopify store',
+    body: 'A Tamil bookshop that ships across Canada. We heavily customized a Shopify theme around the books, with full English and Tamil versions and designed covers for titles that have no photo.',
+    href: '/projects/canada-tamil-books',
+    external: false,
+    image: '/images/tamil-books-canada.jpg',
+    imageAlt: 'Canada Tamil Books Shopify store — multilingual online bookshop in English and Tamil',
+  },
+  {
+    name: 'AshCam Cutting Solutions',
+    label: 'Construction supply & industrial e-commerce',
+    body: 'A product catalogue built around how trade buyers actually search — by material, size, and application — with specifications high on the page instead of buried under lifestyle photography.',
+    href: 'https://ashcamcuttingsolution.ca/',
+    external: true,
+    image: '/images/ashcam-site.jpg',
+    imageAlt: 'AshCam Cutting Solutions website — construction blades and equipment e-commerce platform',
+  },
+];
+
 const DIFFERENTIATORS = [
   {
     title: 'Built for Your Actual Buyer',
@@ -189,38 +210,58 @@ const EcommerceService = () => {
           <div className="text-center mb-10 sm:mb-12">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extralight text-white leading-[1.1] tracking-[-0.04em] mb-4">
               <span className="font-light opacity-90">Featured</span>{' '}
-              <span className="bg-gradient-to-r from-cyan-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient font-normal">Build</span>
+              <span className="bg-gradient-to-r from-cyan-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient font-normal">Builds</span>
             </h2>
             <p className="text-white/55 text-base sm:text-lg font-light max-w-2xl mx-auto">
-              A real e-commerce platform we&apos;ve designed and shipped — not a mockup.
+              Real online stores we&apos;ve designed and shipped — not mockups.
             </p>
           </div>
 
-          <a
-            href="https://ashcamcuttingsolution.ca/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="AshCam Cutting Solutions — view the live site (opens in a new tab)"
-            className="group grid grid-cols-1 sm:grid-cols-2 gap-0 rounded-xl overflow-hidden border border-slate-800/50 hover:border-cyan-500/40 bg-slate-950/60 transition-all duration-300"
-          >
-            <div className="relative w-full h-56 sm:h-auto min-h-[220px] overflow-hidden">
-              <SafeImage
-                src="/images/ashcam-site.jpg"
-                alt="AshCam Cutting Solutions website — construction blades and equipment e-commerce platform"
-                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
-              />
-            </div>
-            <div className="p-6 sm:p-8 flex flex-col justify-center">
-              <span className="text-cyan-300/60 text-xs font-medium uppercase tracking-wide mb-2">Construction supply &amp; industrial e-commerce</span>
-              <h3 className="text-white font-semibold text-xl sm:text-2xl mb-3 group-hover:text-cyan-300 transition-colors">AshCam Cutting Solutions</h3>
-              <p className="text-white/55 text-sm leading-relaxed font-light mb-5">
-                A product catalogue built around how trade buyers actually search — by material, size, and application — with specifications high on the page instead of buried under lifestyle photography.
-              </p>
-              <span className="inline-flex items-center text-sm font-medium text-white/70 group-hover:text-white transition-colors">
-                View the live site <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </span>
-            </div>
-          </a>
+          <div className="space-y-6 sm:space-y-8">
+            {FEATURED_BUILDS.map((build) => {
+              const cardClass =
+                'group grid grid-cols-1 sm:grid-cols-2 gap-0 rounded-xl overflow-hidden border border-slate-800/50 hover:border-cyan-500/40 bg-slate-950/60 transition-all duration-300';
+              const body = (
+                <>
+                  <div className="relative w-full h-56 sm:h-auto min-h-[220px] overflow-hidden">
+                    <SafeImage
+                      src={build.image}
+                      alt={build.imageAlt}
+                      className="w-full h-full object-cover [&>img]:object-left-top transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="p-6 sm:p-8 flex flex-col justify-center">
+                    <span className="text-cyan-300/60 text-xs font-medium uppercase tracking-wide mb-2">{build.label}</span>
+                    <h3 className="text-white font-semibold text-xl sm:text-2xl mb-3 group-hover:text-cyan-300 transition-colors">{build.name}</h3>
+                    <p className="text-white/55 text-sm leading-relaxed font-light mb-5">{build.body}</p>
+                    <span className="inline-flex items-center text-sm font-medium text-white/70 group-hover:text-white transition-colors">
+                      {build.external ? (
+                        <>View the live site <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></>
+                      ) : (
+                        <>Read the case study <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></>
+                      )}
+                    </span>
+                  </div>
+                </>
+              );
+              return build.external ? (
+                <a
+                  key={build.name}
+                  href={build.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${build.name} — view the live site (opens in a new tab)`}
+                  className={cardClass}
+                >
+                  {body}
+                </a>
+              ) : (
+                <Link key={build.name} href={build.href} aria-label={`${build.name} — read the case study`} className={cardClass}>
+                  {body}
+                </Link>
+              );
+            })}
+          </div>
 
           <div className="text-center mt-8">
             <Link

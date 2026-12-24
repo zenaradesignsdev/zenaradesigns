@@ -7,6 +7,7 @@
 export const CASE_STUDY_SLUGS: readonly string[] = [
   'fungen-events',
   'pattys-delights',
+  'canada-tamil-books',
   'ashcam-cutting-solutions',
   'ik-smart-solution',
   'jb-loans',

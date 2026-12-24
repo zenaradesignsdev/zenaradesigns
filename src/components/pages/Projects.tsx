@@ -60,6 +60,18 @@ const featured: FeaturedProject[] = [
   },
   {
     number: '03',
+    name: 'Canada Tamil Books',
+    tags: ['Shopify', 'Multilingual'],
+    description:
+      'Multilingual Shopify store for a Tamil bookshop that ships across Canada, with a heavily customized theme and full English and Tamil versions.',
+    url: 'https://tamilbookscanada.com/',
+    image: '/images/tamil-books-canada.jpg',
+    imageAlt: 'Canada Tamil Books Shopify store — multilingual online bookshop in English and Tamil',
+    flip: false,
+    caseStudy: '/projects/canada-tamil-books',
+  },
+  {
+    number: '04',
     name: 'AshCam Cutting Solutions',
     tags: ['E-commerce', 'Construction'],
     description:
@@ -67,11 +79,11 @@ const featured: FeaturedProject[] = [
     url: 'https://ashcamcuttingsolution.ca/',
     image: '/images/ashcam-site.jpg',
     imageAlt: 'AshCam Cutting Solutions Website — construction blades and equipment platform',
-    flip: false,
+    flip: true,
     caseStudy: '/projects/ashcam-cutting-solutions',
   },
   {
-    number: '04',
+    number: '05',
     name: 'IK Smart Solution',
     tags: ['Web Design', 'Security & Smart Home'],
     description:
@@ -79,11 +91,11 @@ const featured: FeaturedProject[] = [
     url: 'https://www.iksmartsolution.ca/',
     image: '/images/iksmartsolutions.jpg',
     imageAlt: 'IK Smart Solution Website — custom security and smart home systems integrator',
-    flip: true,
+    flip: false,
     caseStudy: '/projects/ik-smart-solution',
   },
   {
-    number: '05',
+    number: '06',
     name: 'JB Loans',
     tags: ['Web Design', 'Mortgage Agent'],
     description:
@@ -91,11 +103,11 @@ const featured: FeaturedProject[] = [
     url: 'https://jbloans.ca/',
     image: '/images/jbloans.jpg',
     imageAlt: 'JB Loans website for a licensed mortgage agent, with a mortgage calculator and free-call booking',
-    flip: false,
+    flip: true,
     caseStudy: '/projects/jb-loans',
   },
   {
-    number: '06',
+    number: '07',
     name: 'Heroes Catering',
     tags: ['Web Design', 'Food & Beverage'],
     description:
@@ -103,7 +115,7 @@ const featured: FeaturedProject[] = [
     url: 'https://heroes-catering.com/',
     image: '/images/heroes-catering.jpg',
     imageAlt: 'Heroes Catering website — Tamil and South Asian food and catering in Scarborough',
-    flip: true,
+    flip: false,
     caseStudy: '/projects/heroes-catering',
   },
 ];
@@ -492,7 +504,7 @@ const Projects = () => {
                 />
                 <FadeIn delay={260}>
                   <p className="text-base sm:text-lg text-white/50 font-light leading-relaxed max-w-xl">
-                    Custom websites built for businesses across the GTA and the eastern GTA. Each one designed from scratch, never from a template.
+                    Custom websites built for businesses across the GTA and the eastern GTA. Each one designed around the business, never a stock template.
                   </p>
                 </FadeIn>
 
@@ -555,7 +567,7 @@ const Projects = () => {
                   />
                   <FadeIn delay={300}>
                     <p className="text-white/50 text-base sm:text-lg leading-relaxed font-light mt-7 max-w-md">
-                      Every project is designed and built from the ground up. No page builders, no themes — just deliberate, strategic design that makes your business stand apart.
+                      Every project is designed around the business it’s for. No page builders, no stock themes with a logo swapped in — just deliberate, strategic design that makes your business stand apart.
                     </p>
                   </FadeIn>
                 </div>
@@ -565,7 +577,7 @@ const Projects = () => {
                   {[
                     {
                       label: 'Custom by Default',
-                      body: 'Every pixel designed specifically for your brand. We never start from a template or theme.',
+                      body: 'Every design decision is made for your brand, whether we code the site from scratch or rework a Shopify theme.',
                     },
                     {
                       label: 'Performance First',

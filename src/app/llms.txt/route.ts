@@ -69,6 +69,7 @@ const body = () => `# Zenara Designs
 
 Portfolio: ${url('/projects')}
 
+- Canada Tamil Books (multilingual Shopify store in English and Tamil, with a heavily customized theme): ${url('/projects/canada-tamil-books')}
 - AshCam Cutting Solutions (industrial e-commerce): https://ashcamcuttingsolution.ca/
 - FunGen Events (event planning): https://fungenevents.ca/
 - JB Loans (licensed mortgage agent; built in five days): ${url('/projects/jb-loans')}

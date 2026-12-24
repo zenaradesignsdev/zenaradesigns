@@ -1,6 +1,8 @@
 import {
+  BookOpen,
   Calculator,
   CalendarCheck,
+  Languages,
   LayoutGrid,
   MapPin,
   MessageSquareQuote,
@@ -321,6 +323,78 @@ export const caseStudies: CaseStudy[] = [
         alt: "Back of the Patty's Delights business card: logo and tagline beside the owner's title, an Instagram QR code, Instagram handle, email and phone",
       },
       accent: '#E57161',
+    },
+  },
+  {
+    slug: 'canada-tamil-books',
+    name: 'Canada Tamil Books',
+    titleLines: ['Canada', 'Tamil Books'],
+    eyebrow: 'Case Study · Online Bookshop',
+    intro:
+      'A multilingual Shopify store for a Tamil bookshop that ships across Canada. We heavily customized the theme around the books, and everything from the menu to the product pages reads in English or Tamil.',
+    liveUrl: 'https://tamilbookscanada.com/',
+    liveLabel: 'tamilbookscanada.com',
+    metaTitle: 'Canada Tamil Books Shopify Case Study | Zenara Designs',
+    metaDescription:
+      'How we built a multilingual Shopify store for Canada Tamil Books: a heavily customized theme, full English and Tamil versions, and delivery across Canada.',
+    deliverables: ['Shopify store', 'Theme customization', 'English & Tamil', 'Book fairs page'],
+    facts: [
+      { label: 'Client', value: 'Canada Tamil Books' },
+      { label: 'Industry', value: 'Online bookshop' },
+      { label: 'Location', value: 'Greater Toronto & Montréal' },
+      { label: 'Year', value: '2026' },
+    ],
+    accent: 'rgba(179,38,30,0.2)',
+    screens: {
+      desktop: {
+        src: '/images/case-studies/tamil-books/site-desktop-full.jpg',
+        width: 1440,
+        height: 7212,
+        alt: 'The Canada Tamil Books homepage on a laptop, from the hero down to the footer',
+      },
+      mobile: {
+        src: '/images/case-studies/tamil-books/site-mobile-full.jpg',
+        width: 780,
+        height: 14382,
+        alt: 'The Canada Tamil Books homepage on a phone',
+      },
+      hero: {
+        src: '/images/case-studies/tamil-books/site-desktop-hero.jpg',
+        width: 1600,
+        height: 1000,
+        alt: 'Canada Tamil Books homepage hero: “Tamil books, delivered across Canada.” beside a fan of five book covers under the Tamil word for book',
+      },
+    },
+    brief: {
+      heading: ['A Tamil bookshop,', 'open to all Canada.'],
+      paragraphs: [
+        'Canada Tamil Books is run by a small team of readers: parents, teachers, students and a few retired bookworms. They choose every title by hand, from Tamil classics to world literature in translation, and sell at book fairs across Ontario and Québec. The online store lets them reach readers in the rest of the country.',
+        'Some customers read Tamil first, others read English first, and many families have both. We built the shop on Shopify and gave the two languages equal weight, so a grandparent and a grandchild can both find their way to the right book.',
+      ],
+    },
+    website: {
+      heading: ['Made for', 'book lovers.'],
+      highlights: [
+        { icon: Languages, title: 'Two languages', body: 'One tap between English and Tamil.' },
+        { icon: LayoutGrid, title: 'Easy to browse', body: 'Novels, essays, politics and more.' },
+        { icon: BookOpen, title: 'Covers first', body: 'Every book shown cover-out.' },
+        { icon: MapPin, title: 'Book fairs', body: 'A page for meeting in person.' },
+      ],
+    },
+    highlight: {
+      eyebrow: 'Theme Customization',
+      heading: ['Shopify, reworked', 'for two languages.'],
+      body: 'We started with Shopify’s Trade theme and reworked what customers see: the homepage hero, book cards, category covers, header and book fairs page. The design had to handle two scripts, long titles and books with no cover photo. Shopify still runs the cart, payments and orders, so the shop is easy to manage day to day.',
+      bullets: [
+        'Full English and Tamil versions, with a language switch in the header',
+        'Book titles shown in both languages as you browse',
+        'Books without a photo get a designed cover with the title in both languages',
+        'Menu, type and spacing adjusted for the length of Tamil words',
+      ],
+    },
+    cta: {
+      lines: ['Want a store that', 'feels like yours?'],
+      body: 'A Shopify store shaped around what you sell and the languages your customers speak.',
     },
   },
   {
