@@ -403,7 +403,7 @@ const Locations = () => {
         {/* Last Updated Date */}
         <div className="text-center mt-12">
           <p className="text-white/40 text-sm font-light">
-            Last updated: January 2026
+            Last updated: November 2026
           </p>
         </div>
       </div>

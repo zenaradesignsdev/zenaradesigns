@@ -29,22 +29,6 @@ export const SECURITY_CONFIG: SecurityConfig = {
   MAX_RETRIES: 3,
 } as const;
 
-// XSS Protection patterns
-export const XSS_PATTERNS = {
-  SCRIPT_TAGS: /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-  JAVASCRIPT_PROTOCOL: /javascript:/gi,
-  ON_EVENTS: /on\w+\s*=/gi,
-  DATA_PROTOCOL: /data:(?!image\/)/gi,
-  VBSCRIPT: /vbscript:/gi,
-  IFRAME: /<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi,
-  OBJECT: /<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi,
-  EMBED: /<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi,
-  FORM: /<form\b[^<]*(?:(?!<\/form>)<[^<]*)*<\/form>/gi,
-  INPUT: /<input\b[^<]*(?:(?!<\/input>)<[^<]*)*<\/input>/gi,
-  META_REFRESH: /<meta\s+http-equiv\s*=\s*["']refresh["']/gi,
-} as const;
-
-
 // Input sanitization functions
 export function sanitizeInput(input: string): string {
   if (typeof input !== 'string') return '';
@@ -68,29 +52,6 @@ export function sanitizeInput(input: string): string {
   return sanitized;
 }
 
-// XSS protection
-export function sanitizeForXSS(input: string): string {
-  if (typeof input !== 'string') return '';
-  
-  let sanitized = sanitizeInput(input);
-  
-  // Remove dangerous patterns
-  Object.values(XSS_PATTERNS).forEach(pattern => {
-    sanitized = sanitized.replace(pattern, '');
-  });
-  
-  // HTML encode special characters
-  sanitized = sanitized
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-    .replace(/\//g, '&#x2F;');
-  
-  return sanitized;
-}
-
 // Disposable email domains (common ones for spam prevention)
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   '10minutemail.com', 'tempmail.org', 'guerrillamail.com', 'mailinator.com',
@@ -103,8 +64,7 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'devnullmail.com', 'letthemeatspam.com', 'mailinater.com', 'mailinator2.com',
   'notmailinator.com', 'reallymymail.com', 'sogetthis.com', 'spamhereplease.com',
   'superrito.com', 'thisisnotmyrealemail.com', 'tradermail.info', 'veryrealemail.com',
-  'wegwerfmail.de', 'wegwerfmail.net', 'wegwerfmail.org', 'wegwerpmailadres.nl',
-  'wegwerpmailadres.nl', 'wegwerpmailadres.nl', 'wegwerpmailadres.nl'
+  'wegwerfmail.de', 'wegwerfmail.net', 'wegwerfmail.org', 'wegwerpmailadres.nl'
 ]);
 
 // Common email typos for better UX
@@ -128,10 +88,6 @@ export function validateEmail(email: string): boolean {
   
   // Check length
   if (sanitized.length > FORM_LIMITS.EMAIL_MAX) return false;
-  
-  // Check for dangerous characters
-  if (XSS_PATTERNS.SCRIPT_TAGS.test(sanitized)) return false;
-  if (XSS_PATTERNS.JAVASCRIPT_PROTOCOL.test(sanitized)) return false;
   
   // Standard email regex
   const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
@@ -164,13 +120,9 @@ export function validatePhone(phone: string): boolean {
   
   const sanitized = sanitizeInput(phone);
   
-  // Check for dangerous characters
-  if (XSS_PATTERNS.SCRIPT_TAGS.test(sanitized)) return false;
-  if (XSS_PATTERNS.JAVASCRIPT_PROTOCOL.test(sanitized)) return false;
-  
   // Phone regex (international format)
   const phoneRegex = /^[+]?[1-9]\d{0,15}$/;
-  const cleanPhone = sanitized.replace(/[\s\-()]/g, '');
+  const cleanPhone = sanitized.replace(/[\s\-().]/g, '');
   
   return phoneRegex.test(cleanPhone);
 }

@@ -54,7 +54,6 @@ function stripDangerousPatterns(input: string): string {
     /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
     /javascript:/gi,
     /on\w+\s*=/gi,
-    /data:(?!image\/)/gi,
     /vbscript:/gi,
   ];
   dangerousPatterns.forEach((p) => { sanitized = sanitized.replace(p, ''); });
@@ -113,6 +112,11 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: 'Invalid request body', success: false }, { status: 400, headers: corsHeaders });
+  }
+
+  // Honeypot: only bots fill the hidden field. Pretend success, send nothing.
+  if (typeof body.website_url === 'string' && body.website_url.length > 0) {
+    return NextResponse.json({ success: true, message: 'Email sent successfully!' }, { status: 200, headers: corsHeaders });
   }
 
   const { name, email, phone, company, projectType, budget, timeline, message } = body as Record<string, string>;

@@ -275,9 +275,9 @@ const WebsiteCostTorontoContent = () => {
 export const websiteCostTorontoPost: BlogPost = {
   slug: 'how-much-does-a-website-cost-toronto',
   title: 'How Much Does a Website Cost in Toronto and the GTA?',
-  seoTitle: 'Web Design Prices in Toronto: What a Website Costs | Zenara Designs',
+  seoTitle: 'Web Design Prices in Toronto: Website Costs | Zenara Designs',
   description:
-    'Toronto web design prices explained: typical price bands by who builds the site, what drives the cost, Wix and Squarespace vs. custom, and how to compare quotes.',
+    'Toronto web design prices explained: typical price bands by who builds the site, what drives the cost, Wix and Squarespace vs. custom, and comparing quotes.',
   excerpt:
     'Quotes for a small business website in Toronto can differ by a factor of ten. Here is what actually drives the price, what you keep paying after launch, and how to compare quotes fairly.',
   author: 'Kavin Mural',

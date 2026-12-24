@@ -385,13 +385,14 @@ vasanlaw; tamilbookstore not yet live/crawled.
 - [ ] **Remove the temporary demo sitemaps** once `gsc inspect` shows "Excluded by 'noindex'
       tag" for `projecttwo/`, `projectthree/`, `projectthree/contact`, `projectfour/`:
       `gsc delete-sitemap` each one, then delete the `sitemap.xml` files from the three demo repos.
-- [ ] Fix www → apex 301 / canonical consistency.
+      As of 2026-12-24 `projectthree` and `projectfour` are done; `projecttwo` hasn't been recrawled yet.
+- [x] Fix www → apex 301 / canonical consistency. Verified 2026-12-24: 308 live, Google's canonical is the apex.
 - [ ] `projecttwo` (legal demo) has a canonical pointing at `https://pickeringlawfirm.com/` —
       harmless while noindexed, fix if the demo is reused.
 - [ ] Heroes Catering site points canonical/OG/schema/sitemap at the non-existent
       `heroscatering.com` (live domain is `heroes-catering.com`) and lists a dead email — fix
       prompt was drafted 2026-10-03.
-- [ ] Re-run the 28-day GSC comparison vs `GSC-BASELINE-2026-09-22.md` on/after 2026-10-20.
+- [x] Re-run the 28-day GSC comparison vs `GSC-BASELINE-2026-09-22.md`: see `GSC-SNAPSHOT-2026-12-24.md`.
 - [ ] **After the `feat/ga-measurement` deploy:** once `generate_lead`, `book_call`, `phone_click`, `email_click`
       appear in GA → Admin → Events → Recent events, star them as key events, then unstar
       `ads_conversion_Request_quote_1` (page views of /contact). GA can't star an event before it has data.

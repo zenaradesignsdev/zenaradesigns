@@ -586,7 +586,7 @@ export const cityContent: Record<string, CityContent> = {
     slug: 'mississauga',
     city: 'Mississauga',
     region: 'Peel Region',
-    metaTitle: 'Web Design Mississauga | Fixed-Price Custom Sites | Zenara Designs',
+    metaTitle: 'Web Design Mississauga | Fixed-Price Sites | Zenara Designs',
     metaDescription: `Custom web design for Mississauga businesses, from Port Credit to Streetsville and the City Centre. Fixed prices from ${packagePrice('starter')}. Free consultation.`,
     heroIntro: 'Websites built for Mississauga businesses, from Square One to the waterfront.',
     intro:
@@ -686,7 +686,7 @@ export const cityContent: Record<string, CityContent> = {
     slug: 'richmond-hill',
     city: 'Richmond Hill',
     region: 'York Region',
-    metaTitle: 'Web Design Richmond Hill, ON | Fixed-Price Sites | Zenara Designs',
+    metaTitle: 'Web Design Richmond Hill | Fixed-Price Sites | Zenara Designs',
     metaDescription: `Web design for Richmond Hill professional practices and local businesses, by a studio next door in Markham. Fixed prices from ${packagePrice('starter')}. Free consultation.`,
     heroIntro: 'Websites for Richmond Hill businesses along the busy Yonge Street corridor.',
     intro:

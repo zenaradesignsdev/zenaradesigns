@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { SecureInput, SecureTextarea } from '@/components/ui/secure-input';
+import { FormInput, FormTextarea } from '@/components/ui/form-input';
 import { useToast } from '@/hooks/use-toast';
 import { sendContactEmail, contactFormSchema } from '@/lib/email-service';
 import { track } from '@/lib/analytics';
@@ -36,8 +36,9 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const honeypot = String(new FormData(e.currentTarget).get('website_url') ?? '');
     setIsSubmitting(true);
     setErrors({});
 
@@ -53,10 +54,10 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
 
     try {
       const validatedData = contactFormSchema.parse(payload) as ContactFormData;
-      const result = await sendContactEmail(validatedData);
+      const result = await sendContactEmail(validatedData, honeypot);
 
       if (result.success) {
-        track('generate_lead', { form_name: 'mini', form_id: id, project_type: projectType });
+        if (!honeypot) track('generate_lead', { form_name: 'mini', form_id: id, project_type: projectType });
         toast({ title: 'Message sent', description: result.message });
         setFormData({ name: '', email: '', phone: '', message: '' });
       } else {
@@ -98,14 +99,13 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor={`${id}-name`} className="text-white/70 font-light text-sm mb-1.5 block">Name *</Label>
-              <SecureInput
+              <FormInput
                 id={`${id}-name`}
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 required
                 autoComplete="name"
                 className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.name ? 'border-red-400/60' : ''}`}
-                sanitizeMode="none"
                 maxLength={100}
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? `${id}-name-error` : undefined}
@@ -114,7 +114,7 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
             </div>
             <div>
               <Label htmlFor={`${id}-email`} className="text-white/70 font-light text-sm mb-1.5 block">Email *</Label>
-              <SecureInput
+              <FormInput
                 id={`${id}-email`}
                 type="email"
                 value={formData.email}
@@ -122,7 +122,6 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
                 required
                 autoComplete="email"
                 className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.email ? 'border-red-400/60' : ''}`}
-                sanitizeMode="basic"
                 maxLength={254}
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? `${id}-email-error` : undefined}
@@ -133,21 +132,23 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
 
           <div>
             <Label htmlFor={`${id}-phone`} className="text-white/70 font-light text-sm mb-1.5 block">Phone (optional)</Label>
-            <SecureInput
+            <FormInput
               id={`${id}-phone`}
               type="tel"
               value={formData.phone}
               onChange={(e) => handleChange('phone', e.target.value)}
               autoComplete="tel"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10"
-              sanitizeMode="xss"
+              className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.phone ? 'border-red-400/60' : ''}`}
               maxLength={20}
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
             />
+            {errors.phone && <p id={`${id}-phone-error`} className="text-red-400 text-xs mt-1" role="alert">{errors.phone}</p>}
           </div>
 
           <div>
             <Label htmlFor={`${id}-message`} className="text-white/70 font-light text-sm mb-1.5 block">Tell us about your project *</Label>
-            <SecureTextarea
+            <FormTextarea
               id={`${id}-message`}
               value={formData.message}
               onChange={(e) => handleChange('message', e.target.value)}
@@ -155,13 +156,22 @@ const MiniContactForm = ({ id, projectType, heading, subheading, messagePlacehol
               rows={4}
               placeholder={messagePlaceholder}
               className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.message ? 'border-red-400/60' : ''}`}
-              sanitizeMode="xss"
               maxLength={2000}
               aria-invalid={!!errors.message}
               aria-describedby={errors.message ? `${id}-message-error` : undefined}
             />
             {errors.message && <p id={`${id}-message-error`} className="text-red-400 text-xs mt-1" role="alert">{errors.message}</p>}
           </div>
+
+          {/* Honeypot field for spam protection — off-screen, not display:none */}
+          <input
+            type="text"
+            name="website_url"
+            style={{ position: 'absolute', left: '-9999px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' }}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-label="Leave this field empty"
+          />
 
           <Button
             type="submit"

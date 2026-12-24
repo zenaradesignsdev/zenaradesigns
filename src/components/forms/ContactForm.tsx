@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SecureInput, SecureTextarea } from '@/components/ui/secure-input';
+import { FormInput, FormTextarea } from '@/components/ui/form-input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -30,17 +30,18 @@ const ContactForm = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const honeypot = String(new FormData(e.currentTarget).get('website_url') ?? '');
     setIsSubmitting(true);
     setErrors({});
 
     try {
       const validatedData = contactFormSchema.parse(formData) as ContactFormData;
-      const result = await sendContactEmail(validatedData);
+      const result = await sendContactEmail(validatedData, honeypot);
 
       if (result.success) {
-        track('generate_lead', { form_name: 'contact', project_type: validatedData.projectType });
+        if (!honeypot) track('generate_lead', { form_name: 'contact', project_type: validatedData.projectType });
         toast({
           title: "Message sent successfully!",
           description: result.message,
@@ -110,14 +111,13 @@ const ContactForm = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="name" className="text-white/70 font-light text-sm mb-1.5 block">Name *</Label>
-                  <SecureInput
+                  <FormInput
                     id="name"
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
                     required
                     autoComplete="name"
                     className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.name ? 'border-red-400/60' : ''}`}
-                    sanitizeMode="none"
                     maxLength={100}
                     aria-describedby={errors.name ? 'name-error' : undefined}
                     aria-invalid={!!errors.name}
@@ -128,7 +128,7 @@ const ContactForm = () => {
                 </div>
                 <div>
                   <Label htmlFor="email" className="text-white/70 font-light text-sm mb-1.5 block">Email *</Label>
-                  <SecureInput
+                  <FormInput
                     id="email"
                     type="email"
                     value={formData.email}
@@ -136,7 +136,6 @@ const ContactForm = () => {
                     required
                     autoComplete="email"
                     className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.email ? 'border-red-400/60' : ''}`}
-                    sanitizeMode="basic"
                     maxLength={254}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     aria-invalid={!!errors.email}
@@ -150,26 +149,29 @@ const ContactForm = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="phone" className="text-white/70 font-light text-sm mb-1.5 block">Phone</Label>
-                  <SecureInput
+                  <FormInput
                     id="phone"
                     type="tel"
-                    value={formData.phone}
+                    value={formData.phone ?? ''}
                     onChange={(e) => handleChange('phone', e.target.value)}
                     autoComplete="tel"
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10"
-                    sanitizeMode="xss"
+                    className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 ${errors.phone ? 'border-red-400/60' : ''}`}
                     maxLength={20}
+                    aria-describedby={errors.phone ? 'phone-error' : undefined}
+                    aria-invalid={!!errors.phone}
                   />
+                  {errors.phone && (
+                    <p id="phone-error" className="text-red-400 text-xs mt-1" role="alert">{errors.phone}</p>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="company" className="text-white/70 font-light text-sm mb-1.5 block">Company</Label>
-                  <SecureInput
+                  <FormInput
                     id="company"
-                    value={formData.company}
+                    value={formData.company ?? ''}
                     onChange={(e) => handleChange('company', e.target.value)}
                     autoComplete="organization"
                     className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10"
-                    sanitizeMode="none"
                     maxLength={100}
                   />
                 </div>
@@ -177,8 +179,8 @@ const ContactForm = () => {
 
               <div>
                 <Label htmlFor="projectType" className="text-white/70 font-light text-sm mb-1.5 block">Project Type *</Label>
-                <Select onValueChange={(value) => handleChange('projectType', value)}>
-                  <SelectTrigger className="bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base">
+                <Select value={formData.projectType} onValueChange={(value) => handleChange('projectType', value)}>
+                  <SelectTrigger id="projectType" aria-invalid={!!errors.projectType} aria-describedby={errors.projectType ? 'projectType-error' : undefined} className="bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base">
                     <SelectValue placeholder="What type of project?" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 border-slate-800/50 text-white">
@@ -192,15 +194,15 @@ const ContactForm = () => {
                   </SelectContent>
                 </Select>
                 {errors.projectType && (
-                  <p className="text-red-400 text-xs mt-1">{errors.projectType}</p>
+                  <p id="projectType-error" className="text-red-400 text-xs mt-1" role="alert">{errors.projectType}</p>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="budget" className="text-white/70 font-light text-sm mb-1.5 block">Budget Range *</Label>
-                  <Select onValueChange={(value) => handleChange('budget', value)}>
-                    <SelectTrigger className={`bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base ${errors.budget ? 'border-red-400/60' : ''}`}>
+                  <Select value={formData.budget} onValueChange={(value) => handleChange('budget', value)}>
+                    <SelectTrigger id="budget" aria-invalid={!!errors.budget} aria-describedby={errors.budget ? 'budget-error' : undefined} className={`bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base ${errors.budget ? 'border-red-400/60' : ''}`}>
                       <SelectValue placeholder="Select budget range" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-slate-800/50 text-white">
@@ -213,13 +215,13 @@ const ContactForm = () => {
                     </SelectContent>
                   </Select>
                   {errors.budget && (
-                    <p className="text-red-400 text-xs mt-1">{errors.budget}</p>
+                    <p id="budget-error" className="text-red-400 text-xs mt-1" role="alert">{errors.budget}</p>
                   )}
                 </div>
                 <div>
                   <Label htmlFor="timeline" className="text-white/70 font-light text-sm mb-1.5 block">Timeline *</Label>
-                  <Select onValueChange={(value) => handleChange('timeline', value)}>
-                    <SelectTrigger className={`bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base ${errors.timeline ? 'border-red-400/60' : ''}`}>
+                  <Select value={formData.timeline} onValueChange={(value) => handleChange('timeline', value)}>
+                    <SelectTrigger id="timeline" aria-invalid={!!errors.timeline} aria-describedby={errors.timeline ? 'timeline-error' : undefined} className={`bg-white/5 border-white/10 text-white focus:border-cyan-400/50 focus:ring-cyan-400/10 h-11 text-base ${errors.timeline ? 'border-red-400/60' : ''}`}>
                       <SelectValue placeholder="When do you need this?" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-slate-800/50 text-white">
@@ -230,14 +232,14 @@ const ContactForm = () => {
                     </SelectContent>
                   </Select>
                   {errors.timeline && (
-                    <p className="text-red-400 text-xs mt-1">{errors.timeline}</p>
+                    <p id="timeline-error" className="text-red-400 text-xs mt-1" role="alert">{errors.timeline}</p>
                   )}
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="message" className="text-white/70 font-light text-sm mb-1.5 block">Tell us about your project *</Label>
-                <SecureTextarea
+                <FormTextarea
                   id="message"
                   rows={4}
                   placeholder="Describe your project goals, target audience, and any specific requirements..."
@@ -245,11 +247,12 @@ const ContactForm = () => {
                   onChange={(e) => handleChange('message', e.target.value)}
                   required
                   className={`bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:ring-cyan-400/10 resize-none ${errors.message ? 'border-red-400/60' : ''}`}
-                  sanitizeMode="none"
                   maxLength={2000}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
+                  aria-invalid={!!errors.message}
                 />
                 {errors.message && (
-                  <p className="text-red-400 text-xs mt-1">{errors.message}</p>
+                  <p id="message-error" className="text-red-400 text-xs mt-1" role="alert">{errors.message}</p>
                 )}
               </div>
 

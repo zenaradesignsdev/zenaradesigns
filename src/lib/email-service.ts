@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { FORM_LIMITS, PERFORMANCE_THRESHOLDS } from './constants';
-import { sanitizeForXSS, validateEmail, validatePhone, generateSecureToken, getEmailTypoSuggestion } from './security';
+import { sanitizeInput, validateEmail, validatePhone, getEmailTypoSuggestion } from './security';
 import type { ContactFormData, EmailResponse, RateLimitEntry } from '@/types';
 
 // Validation schema for contact form with enhanced security
@@ -8,11 +8,12 @@ export const contactFormSchema = z.object({
   name: z.string()
     .min(FORM_LIMITS.NAME_MIN, `Name must be at least ${FORM_LIMITS.NAME_MIN} characters`)
     .max(FORM_LIMITS.NAME_MAX, `Name must be less than ${FORM_LIMITS.NAME_MAX} characters`)
-    .regex(/^[a-zA-Z\s\-'.]+$/, 'Name contains invalid characters'),
+    // Any script or accent (José, Zoë, 陈伟), and the curly apostrophe phones type.
+    .regex(/^[\p{L}\p{M}\s\-'’.,]+$/u, 'Please use letters only in your name'),
   email: z.string()
     .email('Invalid email address')
     .max(FORM_LIMITS.EMAIL_MAX, `Email must be less than ${FORM_LIMITS.EMAIL_MAX} characters`)
-    .refine((val) => validateEmail(val), (val) => {
+    .refine((val) => validateEmail(val) && !getEmailTypoSuggestion(val), (val) => {
       const typoSuggestion = getEmailTypoSuggestion(val);
       if (typoSuggestion) {
         return { message: `Did you mean ${val.replace(/@.*/, '@' + typoSuggestion)}?` };
@@ -21,7 +22,7 @@ export const contactFormSchema = z.object({
     }),
   phone: z.string()
     .optional()
-    .refine((val) => !val || validatePhone(val), 'Invalid phone number format or contains dangerous characters'),
+    .refine((val) => !val || validatePhone(val), 'Please enter a valid phone number, digits only (e.g. 647-555-0123)'),
   company: z.string()
     .max(FORM_LIMITS.COMPANY_MAX, `Company name must be less than ${FORM_LIMITS.COMPANY_MAX} characters`)
     .optional(),
@@ -36,8 +37,7 @@ export const contactFormSchema = z.object({
     .max(FORM_LIMITS.TIMELINE_MAX, `Timeline must be less than ${FORM_LIMITS.TIMELINE_MAX} characters`),
   message: z.string()
     .min(FORM_LIMITS.MESSAGE_MIN, `Message must be at least ${FORM_LIMITS.MESSAGE_MIN} characters`)
-    .max(FORM_LIMITS.MESSAGE_MAX, `Message must be less than ${FORM_LIMITS.MESSAGE_MAX} characters`)
-    .refine((val) => !/<script|javascript:|on\w+\s*=|data:(?!image\/)|vbscript:/i.test(val), 'Message contains potentially harmful content'),
+    .max(FORM_LIMITS.MESSAGE_MAX, `Message must be less than ${FORM_LIMITS.MESSAGE_MAX} characters`),
 });
 
 export type { ContactFormData, EmailResponse };
@@ -83,7 +83,11 @@ const checkRateLimit = (email: string): boolean => {
   return true;
 };
 
-export const sendContactEmail = async (data: ContactFormData): Promise<EmailResponse> => {
+/**
+ * @param honeypot value of the form's hidden field. People never fill it in, so
+ * the API route quietly drops any submission where it isn't empty.
+ */
+export const sendContactEmail = async (data: ContactFormData, honeypot = ''): Promise<EmailResponse> => {
   try {
     // Rate limiting check
     if (!checkRateLimit(data.email)) {
@@ -97,14 +101,17 @@ export const sendContactEmail = async (data: ContactFormData): Promise<EmailResp
     // Validate the data
     const validatedData = contactFormSchema.parse(data);
 
-    // Sanitize data for email with XSS protection
+    // Send what the visitor typed. HTML escaping happens once, where the email
+    // HTML is built (/api/send-email); escaping here as well put "&amp;#x27;"
+    // in place of apostrophes in the emails we received.
     const sanitizedData = {
       ...validatedData,
-      name: sanitizeForXSS(validatedData.name.trim()),
-      email: validatedData.email.toLowerCase().trim(),
-      phone: validatedData.phone ? sanitizeForXSS(validatedData.phone.trim()) : '',
-      company: validatedData.company ? sanitizeForXSS(validatedData.company.trim()) : '',
-      message: sanitizeForXSS(validatedData.message.trim())
+      name: sanitizeInput(validatedData.name),
+      email: sanitizeInput(validatedData.email).toLowerCase(),
+      phone: sanitizeInput(validatedData.phone ?? ''),
+      company: sanitizeInput(validatedData.company ?? ''),
+      message: sanitizeInput(validatedData.message),
+      website_url: honeypot,
     };
 
     // Send email via Vercel serverless function (server-side)
@@ -120,7 +127,7 @@ export const sendContactEmail = async (data: ContactFormData): Promise<EmailResp
       const errorData = await response.json().catch(() => ({}));
       return {
         success: false,
-        message: errorData.message || 'Failed to send email. Please try again later.',
+        message: errorData.message || errorData.error || 'Failed to send email. Please try again later.',
         error: errorData.error || 'Email service error'
       };
     }

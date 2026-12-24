@@ -5,6 +5,7 @@ import { allProjects, DEFAULT_SECTION_ORDER } from '@/lib/city-content';
 import { SafeImage } from '@/components/ui/safe-image';
 import { FadeIn } from '@/components/ui/fade-in';
 import { TextReveal } from '@/components/ui/text-reveal';
+import { RelatedGuide } from '@/components/Blog/RelatedGuide';
 import MiniContactForm from '@/components/forms/MiniContactForm';
 import { ReviewsStrip } from '@/components/ReviewsStrip';
 import { websitePlanSummaries } from '@/lib/pricing-data';
@@ -64,6 +65,18 @@ const INDUSTRY_IMAGES: Record<string, { src: string; alt: string }> = {
   '/accountants': { src: '/images/accountant-computer-office.jpg', alt: 'Accountant working at a desk with financial documents and a computer' },
   '/renovations': { src: '/images/renovation-kitchen-modern.jpg', alt: 'Modern renovated kitchen showcasing finished contractor work' },
   '/clinics': { src: '/images/clinic-practitioner.jpg', alt: 'Physiotherapy practitioner working with a patient in a treatment room' },
+};
+
+// Each city page links to the website cost post for its area.
+const GTA_COST_GUIDE = {
+  href: '/blog/how-much-does-a-website-cost-toronto',
+  title: 'How much does a website cost in Toronto and the GTA?',
+};
+const COST_GUIDES: Record<string, typeof GTA_COST_GUIDE> = {
+  markham: {
+    href: '/blog/how-much-does-a-website-cost-markham',
+    title: 'How much does a website cost in Markham?',
+  },
 };
 
 interface WebDesignCityProps {
@@ -292,7 +305,8 @@ const WebDesignCity = ({ content }: WebDesignCityProps) => {
               Explore our full{' '}
               <Link href="/services/web-design" className="text-cyan-300 hover:underline">{serviceLinkText ?? 'web design service'}</Link>{' '}
               or see transparent{' '}
-              <Link href="/pricing" className="text-cyan-300 hover:underline">pricing</Link>.
+              <Link href="/pricing" className="text-cyan-300 hover:underline">pricing</Link>. Already have a site? See{' '}
+              <Link href="/services/website-redesign" className="text-cyan-300 hover:underline">website redesign</Link>.
             </p>
           </div>
 
@@ -322,6 +336,7 @@ const WebDesignCity = ({ content }: WebDesignCityProps) => {
             </div>
           )}
         </div>
+        <RelatedGuide {...(COST_GUIDES[content.slug] ?? GTA_COST_GUIDE)} className="mt-8" />
       </div>
     ),
 

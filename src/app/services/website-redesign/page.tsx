@@ -6,23 +6,23 @@ import { serviceContent, serviceSchema, faqPageSchema, serviceBreadcrumb } from 
 const entry = serviceContent['website-redesign'];
 
 export const metadata: Metadata = {
-  title: 'Website Redesign & Migration, GTA | Zenara Designs',
+  title: 'Website Redesign Toronto & GTA | Zenara Designs',
   description:
-    'Rebuild a slow or dated website without losing your search rankings. Full content audit, 301 redirect mapping, and a modern Next.js build. Fixed pricing.',
+    'Website redesign for Toronto and GTA businesses that keeps your search rankings: full content audit, 301 redirect mapping and a fast custom build. Fixed price.',
   keywords: ['website redesign Toronto', 'website migration GTA', 'redesign without losing SEO', 'website rebuild Markham', 'WordPress to Next.js migration'],
   alternates: { canonical: 'https://zenaradesigns.com/services/website-redesign' },
   openGraph: {
     images: ['/opengraph-image'],
-    title: 'Website Redesign & Migration, GTA | Zenara Designs',
+    title: 'Website Redesign Toronto & GTA | Zenara Designs',
     description:
       'Rebuild a slow or dated website without losing your search rankings. Full audit, redirect mapping, modern build.',
     url: 'https://zenaradesigns.com/services/website-redesign',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Website Redesign & Migration, GTA | Zenara Designs',
+    title: 'Website Redesign Toronto & GTA | Zenara Designs',
     description:
-      'Rebuild a slow or dated website without losing your search rankings. Full content audit, 301 redirect mapping, and a modern Next.js build. Fixed pricing.',
+      'Website redesign for Toronto and GTA businesses that keeps your search rankings: full content audit, 301 redirect mapping and a fast custom build. Fixed price.',
   },
 };
 

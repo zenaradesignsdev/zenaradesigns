@@ -31,4 +31,4 @@ setup: `GOOGLE-INTEGRATIONS.md` §8. Read-only, always.
 ## SEO context
 
 `SEO-RANKING-PLAN.md`, `SEO-IMPLEMENTED.md`, `SITE-AUDIT-2026-08.md`, `PAGE-MILESTONE-PLAN.md`,
-`GSC-BASELINE-2026-09-22.md`.
+`GSC-BASELINE-2026-09-22.md`, `GSC-SNAPSHOT-2026-12-24.md` (latest numbers).

@@ -19,8 +19,9 @@ const AodaSmallBusinessWebsiteContent = () => {
     <div>
       <p>
         Every three years, Ontario businesses with 20 or more employees have to file an accessibility
-        compliance report, and the next one is due on <strong>December 31, 2026</strong>. That deadline has a lot
-        of owners asking a narrower question: does the AODA actually require anything of my website?
+        compliance report. The current one is due by <strong>December 31, 2026</strong>, and the one after that
+        falls in 2029. The deadline has a lot of owners asking a narrower question: does the AODA actually
+        require anything of my website?
       </p>
       <p>
         The answer depends almost entirely on how many people you employ. Here is what the rules say, what they
@@ -171,6 +172,7 @@ export const aodaSmallBusinessWebsitePost: BlogPost = {
     'Which Ontario businesses must make their website meet WCAG 2.0 AA, who files an accessibility report by December 31, 2026, and what smaller firms should do.',
   author: 'Kavin Mural',
   publishedAt: new Date('2026-10-25'),
+  updatedAt: new Date('2026-12-24'),
   tags: ['accessibility', 'AODA', 'Ontario'],
   content: AodaSmallBusinessWebsiteContent,
 };

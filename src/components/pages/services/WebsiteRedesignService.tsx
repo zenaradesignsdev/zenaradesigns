@@ -83,14 +83,14 @@ const WebsiteRedesignService = () => {
                 ]}
               />
               <FadeIn>
-                <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-white/40 mb-4 sm:mb-6 font-medium">Website Redesign — Markham &amp; the GTA</p>
+                <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-white/40 mb-4 sm:mb-6 font-medium">Toronto, Markham &amp; the GTA</p>
               </FadeIn>
               <TextReveal
                 as="h1"
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extralight text-white leading-[1.05] tracking-[-0.04em] mb-6"
                 staggerMs={120}
                 lines={[
-                  <span key="l1" className="block font-light opacity-90">A Redesign,</span>,
+                  <span key="l1" className="block font-light opacity-90">Website Redesign,</span>,
                   <span key="l2" className="block mt-1 bg-gradient-to-r from-cyan-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient font-normal pb-1">Not a Rankings Reset.</span>,
                 ]}
               />

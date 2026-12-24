@@ -52,8 +52,16 @@ const REFRESHED_PATHS = new Set([
   '/web-design/mississauga',
   '/projects',
 ]);
+// The winter offer went live on 2026-12-04.
+const offerUpdated = new Date('2026-12-04T00:00:00Z');
+const OFFER_PATHS = new Set(['/pricing', '/services/web-design']);
+// 2026-12-24: redesign page retargeted at Toronto; every city page gained links
+// to it and to the website cost guides.
+const linksUpdated = new Date('2026-12-24T00:00:00Z');
+const isLinksUpdated = (path: string) => path === '/services/website-redesign' || path.startsWith('/web-design/');
+const newestPost = new Date(Math.max(...blogPosts.map((post) => post.publishedAt.getTime())));
 const modifiedFor = (path: string) =>
-  REFRESHED_PATHS.has(path) ? claimsAndProofUpdated : UPDATED_PATHS.has(path) ? contentUpdated : lastModified;
+  path === '/blog' ? newestPost : isLinksUpdated(path) ? linksUpdated : OFFER_PATHS.has(path) ? offerUpdated : REFRESHED_PATHS.has(path) ? claimsAndProofUpdated : UPDATED_PATHS.has(path) ? contentUpdated : lastModified;
 
 // Markham (home base), Stouffville and Scarborough lead the campaign, so they
 // outrank the other city pages in priority. The full set of city slugs comes
