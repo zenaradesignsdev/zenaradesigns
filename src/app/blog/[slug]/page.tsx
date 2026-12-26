@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { blogPosts, getPostBySlug } from '@/content/blog';
 import BlogPost from '@/components/pages/BlogPost';
-import { generateBlogPostingSchema, generateBreadcrumbSchema } from '@/lib/structured-data';
+import { generateBlogPostingSchema, generateBreadcrumbSchema, generateFaqSchema } from '@/lib/structured-data';
 
 interface Props {
   params: { slug: string };
@@ -65,6 +65,7 @@ export default function BlogPostPage({ params }: Props) {
       { name: 'Blog', url: '/blog' },
       { name: post.title, url: `/blog/${post.slug}` },
     ]),
+    ...(post.faqs ? [generateFaqSchema(`/blog/${post.slug}`, post.faqs)] : []),
   ];
 
   return (

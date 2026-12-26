@@ -19,7 +19,7 @@ export const BlogMetadata = ({ post, readingMinutes, showAuthor = false, classNa
       {showAuthor && (
         <>
           {findTeamMember(post.author) ? (
-            <Link href="/about" className="text-white/70 hover:text-white transition-colors">{post.author}</Link>
+            <Link href="/about" className="inline-flex items-center text-white/70 hover:text-white transition-colors">{post.author}</Link>
           ) : (
             <span className="text-white/70">{post.author}</span>
           )}

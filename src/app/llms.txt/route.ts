@@ -86,6 +86,7 @@ Portfolio: ${url('/projects')}
 - Ontario law firm website checklist: ${url('/resources/ontario-law-firm-website-checklist')}
 - Law firm website cost in Ontario: ${url('/blog/law-firm-website-cost-ontario')}
 - Law firm SEO in Toronto: ${url('/blog/law-firm-seo-toronto')}
+- How to get your small business recommended by ChatGPT and Google's AI answers: ${url('/blog/get-business-recommended-by-chatgpt')}
 - Does the AODA apply to a small business website: ${url('/blog/aoda-small-business-website')}
 - All articles: ${url('/blog')}
 

@@ -192,6 +192,18 @@ export const generateBlogPostingSchema = (post: { slug: string; title: string; d
   };
 };
 
+// Generate FAQPage schema for a page whose visible copy answers these questions
+export const generateFaqSchema = (path: string, faqs: { question: string; answer: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${BUSINESS_INFO.url}${path}#faq`,
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
+});
+
 // Generate BreadcrumbList schema for navigation
 export const generateBreadcrumbSchema = (items: Array<{ name: string; url: string }>) => {
   const absolute = (url: string) => (url.startsWith('http') ? url : `${BUSINESS_INFO.url}${url}`);

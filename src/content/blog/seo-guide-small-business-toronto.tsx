@@ -70,7 +70,7 @@ const SeoGuideTorontoContent = () => {
           ask for useful information about your services and exclude links and promotional offers.
         </li>
         <li>
-          <strong>Ask every satisfied customer for a review.</strong> Send the direct review link by text or
+          <strong>Ask every customer for a review.</strong> Send the direct review link by text or
           email the day the job finishes, and reply to every review you get. Don’t offer anything in return:
           Google’s <External href={SOURCES.reviewPolicy}>review policy</External> prohibits incentives such
           as discounts or free services in exchange for reviews.
@@ -209,8 +209,9 @@ const SeoGuideTorontoContent = () => {
       <p>
         AI answers, such as Google’s AI Overviews and assistants like ChatGPT, draw on the same public web.
         The fundamentals above (clear service pages, a consistent Business Profile, genuine mentions of your
-        business elsewhere) are also what makes a business easy for those tools to describe accurately. Our{' '}
-        <Link href="/services/geo">AI search page</Link> covers the few things that are specific to them.
+        business elsewhere) are also what makes a business easy for those tools to describe accurately. Our guide to{' '}
+        <Link href="/blog/get-business-recommended-by-chatgpt">getting recommended by ChatGPT and Google’s AI answers</Link>{' '}
+        covers the few things that are specific to them.
       </p>
 
       <div className="blog-callout">

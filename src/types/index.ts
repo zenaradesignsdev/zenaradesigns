@@ -166,5 +166,7 @@ export interface BlogPost {
   featuredImage?: string;
   /** Alt text for a featured image that carries information. Stock photos are left decorative. */
   featuredImageAlt?: string;
+  /** Questions answered in the post body, in plain text; adds FAQPage structured data. */
+  faqs?: { question: string; answer: string }[];
   content: React.ComponentType;
 }

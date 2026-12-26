@@ -1589,8 +1589,10 @@
   .blog-prose ul {
     @apply mb-8 space-y-3;
   }
+  /* Size, leading and weight match what the global `p` rule gives paragraphs,
+     so lists don't look thinner and looser than the text around them. */
   .blog-prose li {
-    @apply relative pl-6;
+    @apply relative pl-6 text-base leading-relaxed font-normal;
   }
   .blog-prose li::before {
     content: '';

@@ -13,6 +13,7 @@ import { customVsTemplatePost } from './custom-website-vs-template-toronto';
 import { lawFirmSeoTorontoPost } from './law-firm-seo-toronto';
 import { lawFirmWebsiteCostPost } from './law-firm-website-cost-ontario';
 import { aodaSmallBusinessWebsitePost } from './aoda-small-business-website';
+import { getRecommendedByChatGptPost } from './get-business-recommended-by-chatgpt';
 
 // Featured images live in /public/images/blog/<slug>.jpg (1600x900).
 // Photos are from Unsplash under the Unsplash License (free for commercial
@@ -27,6 +28,7 @@ import { aodaSmallBusinessWebsitePost } from './aoda-small-business-website';
 //   made-to-measure-suit-fabric-swatches Yasamine June     unsplash.com/photos/9pFE-9CWEBI
 //   bay-street-sign-toronto              Jonathan Gong     unsplash.com/photos/hValjGcbDmk
 //   osgoode-hall-old-city-hall-toronto   Hazwan Kosni      unsplash.com/photos/6HUS2Ghxdac
+//   small-business-owner-checking-phone  Omar Lopez        unsplash.com/photos/iuBoZIZQkKM
 // The law firm, accounting firm, renovation and AODA posts use original illustrations,
 // not stock photos. Posts from 2026-10-20 on name the file after what the photo
 // shows (e.g. stiver-mill-unionville-markham.jpg) rather than the post slug.
@@ -34,6 +36,11 @@ const image = (slug: string) => `/images/blog/${slug}.jpg`;
 
 // Posts are ordered by published date (newest first)
 export const blogPosts: BlogPost[] = [
+  {
+    ...getRecommendedByChatGptPost,
+    featuredImage: image('small-business-owner-checking-phone'),
+    featuredImageAlt: 'A small business owner smiling at her phone, with a neon sign and framed certificates behind her',
+  },
   {
     ...aodaSmallBusinessWebsitePost,
     featuredImage: image('aoda-website-accessibility-checks'),

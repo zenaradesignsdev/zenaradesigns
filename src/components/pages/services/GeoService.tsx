@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { SafeImage } from '@/components/ui/safe-image';
 import { FadeIn } from '@/components/ui/fade-in';
 import { TextReveal } from '@/components/ui/text-reveal';
+import { RelatedGuide } from '@/components/Blog/RelatedGuide';
 import { geoFaqs as faqs, serviceContent } from '@/lib/service-content';
 import { geoFromPrice } from '@/lib/pricing-data';
 
@@ -323,6 +324,7 @@ const GeoService = () => {
               </details>
             ))}
           </div>
+          <RelatedGuide href="/blog/get-business-recommended-by-chatgpt" title="How to get your small business recommended by ChatGPT and Google’s AI answers" className="mt-10" />
         </div>
       </section>
 
