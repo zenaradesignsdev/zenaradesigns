@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FadeIn } from '@/components/ui/fade-in';
 import { TextReveal } from '@/components/ui/text-reveal';
@@ -209,6 +209,7 @@ function SectionHeading({ eyebrow, first, second }: { eyebrow: string; first: st
 }
 
 export default function CaseStudy({ slug }: { slug: string }) {
+  const [screensPaused, setScreensPaused] = useState(false);
   const cs = getCaseStudy(slug);
   if (!cs) return null;
   const { branding, card, flyer, highlight, cta } = cs;
@@ -287,7 +288,10 @@ export default function CaseStudy({ slug }: { slug: string }) {
 
             {/* Devices */}
             <FadeIn delay={300}>
-              <div className="relative mx-auto mt-16 sm:mt-20 max-w-[1040px] pb-[6%] pr-[9%] sm:pr-[12%]">
+              <div
+                data-screens-paused={screensPaused}
+                className="relative mx-auto mt-16 sm:mt-20 max-w-[1040px] pb-[6%] pr-[9%] sm:pr-[12%]"
+              >
                 <div
                   className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
                   style={{ background: `linear-gradient(to right, rgba(6,182,212,0.2), rgba(168,85,247,0.25), ${cs.accent})` }}
@@ -299,9 +303,18 @@ export default function CaseStudy({ slug }: { slug: string }) {
                   <Phone img={cs.screens.mobile} />
                 </div>
               </div>
-              <p className="mt-6 text-center text-xs font-mono uppercase tracking-[0.15em] text-white/35">
-                Live site, scrolling<span className="hidden lg:inline"> · hover to pause</span>
-              </p>
+              <div className="mt-6 flex items-center justify-center gap-3 text-xs font-mono uppercase tracking-[0.15em] motion-reduce:hidden">
+                <span className="text-white/35">Live site, scrolling</span>
+                <button
+                  type="button"
+                  onClick={() => setScreensPaused((v) => !v)}
+                  aria-label={screensPaused ? 'Play the scrolling previews' : 'Pause the scrolling previews'}
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2 uppercase text-white/60 transition-colors hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
+                >
+                  {screensPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {screensPaused ? 'Play' : 'Pause'}
+                </button>
+              </div>
             </FadeIn>
 
             {/* Facts */}

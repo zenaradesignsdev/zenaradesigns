@@ -1703,7 +1703,9 @@
 }
 
 .cs-screen-scroll { animation: cs-screen-scroll var(--scroll-duration, 30s) cubic-bezier(0.3, 0.15, 0.6, 1) infinite; }
-.cs-device:hover .cs-screen-scroll { animation-play-state: paused; }
+/* Paused by the button under the mockups, not on hover: scrolling the page
+   slides them under a resting cursor, which looked like a frozen screen. */
+[data-screens-paused='true'] .cs-screen-scroll { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   .cs-screen-scroll { animation: none; }
